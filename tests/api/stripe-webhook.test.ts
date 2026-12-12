@@ -129,6 +129,7 @@ describe("Stripe webhook", () => {
       p_status: "active",
       p_plan: "yearly",
       p_current_period_end: PERIOD_END_ISO,
+      p_cancel_at_period_end: false,
     });
 
     const rawArgument = constructEvent.mock.calls[0]?.[0];
@@ -138,6 +139,30 @@ describe("Stripe webhook", () => {
       RAW_BODY,
       "sig_test",
       "whsec_test",
+    );
+  });
+
+  it("persists cancel_at_period_end from the subscription event", async () => {
+    constructEvent.mockReturnValueOnce(
+      stripeEvent(
+        "evt_canceling",
+        205,
+        subscription({ cancel_at_period_end: true }),
+      ),
+    );
+    const output = response();
+
+    await handler()(request(), output.res);
+
+    expect(output.status).toHaveBeenCalledWith(200);
+    expect(rpc).toHaveBeenCalledWith(
+      "apply_stripe_entitlement_event",
+      expect.objectContaining({
+        p_event_id: "evt_canceling",
+        p_status: "active",
+        p_plan: "yearly",
+        p_cancel_at_period_end: true,
+      }),
     );
   });
 
@@ -234,6 +259,7 @@ describe("Stripe webhook", () => {
       p_status: "canceled",
       p_plan: null,
       p_current_period_end: null,
+      p_cancel_at_period_end: false,
     });
   });
 
@@ -298,6 +324,7 @@ describe("Stripe webhook", () => {
         p_status: "canceled",
         p_plan: null,
         p_current_period_end: null,
+        p_cancel_at_period_end: false,
       }),
     );
   });

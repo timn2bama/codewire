@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
+  formatSubscriptionPeriod,
   getCheckoutReturnNotice,
   getUpgradeBillingView,
   startCheckoutConfirmationPolling,
@@ -229,5 +230,39 @@ describe("startCheckoutConfirmationPolling", () => {
     await vi.advanceTimersByTimeAsync(1_000);
     expect(refresh).toHaveBeenCalledTimes(1);
     expect(onTimeout).not.toHaveBeenCalled();
+  });
+});
+
+describe("formatSubscriptionPeriod", () => {
+  const periodEnd = "2026-12-31T00:00:00.000Z";
+
+  it("says a scheduled cancellation cancels on the period end", () => {
+    expect(
+      formatSubscriptionPeriod({
+        currentPeriodEnd: periodEnd,
+        cancelAtPeriodEnd: true,
+        isPro: true,
+      }),
+    ).toMatch(/^Cancels on /);
+  });
+
+  it("says an active subscription renews on the period end", () => {
+    expect(
+      formatSubscriptionPeriod({
+        currentPeriodEnd: periodEnd,
+        cancelAtPeriodEnd: false,
+        isPro: true,
+      }),
+    ).toMatch(/^Renews on /);
+  });
+
+  it("does not call a non-renewing period a renewal", () => {
+    expect(
+      formatSubscriptionPeriod({
+        currentPeriodEnd: periodEnd,
+        cancelAtPeriodEnd: false,
+        isPro: false,
+      }),
+    ).toMatch(/^Ends on /);
   });
 });
