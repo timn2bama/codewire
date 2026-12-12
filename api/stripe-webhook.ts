@@ -106,10 +106,17 @@ function normalizeSubscription(
     return null;
   }
 
+  const cancelAtPeriodEnd = sub.cancel_at_period_end === true;
+
   // Missing, ambiguous, or duplicated Codewire prices fail closed instead of
   // retaining an active entitlement with an uncertain plan.
   if (recognizedItems.length !== 1) {
-    return { status: "canceled" as const, plan: null, currentPeriodEnd: null };
+    return {
+      status: "canceled" as const,
+      plan: null,
+      currentPeriodEnd: null,
+      cancelAtPeriodEnd: false,
+    };
   }
 
   const [{ item, plan }] = recognizedItems;
@@ -123,7 +130,7 @@ function normalizeSubscription(
     throw new Error("Active subscription has no valid current period end");
   }
 
-  return { status, plan, currentPeriodEnd };
+  return { status, plan, currentPeriodEnd, cancelAtPeriodEnd };
 }
 
 function respondWithProcessingFailure(
@@ -217,6 +224,7 @@ export function createStripeWebhookHandler(
           p_status: normalized.status,
           p_plan: normalized.plan,
           p_current_period_end: normalized.currentPeriodEnd,
+          p_cancel_at_period_end: normalized.cancelAtPeriodEnd,
         },
       );
 

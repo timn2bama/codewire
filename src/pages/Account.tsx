@@ -9,6 +9,7 @@ import {
 import { openBillingPortal } from "../lib/billing";
 import { getSafeAuthReturnPath } from "../lib/authOAuth";
 import {
+  formatSubscriptionPeriod,
   getCheckoutReturnNotice,
   needsCheckoutConfirmation,
   startCheckoutConfirmationPolling,
@@ -287,7 +288,11 @@ export default function Account() {
             )}
             {sub.currentPeriodEnd && (
               <div className="mt-1 text-xs text-slate-400">
-                Renews/ends {new Date(sub.currentPeriodEnd).toLocaleDateString()}
+                {formatSubscriptionPeriod({
+                  currentPeriodEnd: sub.currentPeriodEnd,
+                  cancelAtPeriodEnd: sub.cancelAtPeriodEnd,
+                  isPro: sub.isPro,
+                })}
               </div>
             )}
           </div>

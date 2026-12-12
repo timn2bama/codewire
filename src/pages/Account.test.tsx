@@ -20,6 +20,7 @@ const mocks = vi.hoisted(() => ({
     status: "free",
     plan: null as string | null,
     currentPeriodEnd: null as string | null,
+    cancelAtPeriodEnd: false,
     loading: false,
     ready: true,
     error: null as string | null,
@@ -86,9 +87,35 @@ describe("Account checkout return state", () => {
     mocks.subscription.loading = false;
     mocks.subscription.ready = true;
     mocks.subscription.error = null;
+    mocks.subscription.currentPeriodEnd = null;
+    mocks.subscription.cancelAtPeriodEnd = false;
     mocks.navigate.mockReset();
     mocks.subscription.refresh.mockReset();
     mocks.openBillingPortal.mockReset();
+  });
+
+  it("says a canceling Pro subscription cancels on the period end", () => {
+    mocks.subscription.isPro = true;
+    mocks.subscription.status = "active";
+    mocks.subscription.currentPeriodEnd = "2026-12-31T00:00:00.000Z";
+    mocks.subscription.cancelAtPeriodEnd = true;
+
+    const text = visibleText(renderAccount("/account"));
+
+    expect(text).toMatch(/cancels on /i);
+    expect(text).not.toMatch(/renews\/ends|renews on /i);
+  });
+
+  it("says an active Pro subscription renews on the period end", () => {
+    mocks.subscription.isPro = true;
+    mocks.subscription.status = "active";
+    mocks.subscription.currentPeriodEnd = "2026-12-31T00:00:00.000Z";
+    mocks.subscription.cancelAtPeriodEnd = false;
+
+    const text = visibleText(renderAccount("/account"));
+
+    expect(text).toMatch(/renews on /i);
+    expect(text).not.toMatch(/cancels on |renews\/ends/i);
   });
 
   it("shows an active subscription confirmation without claiming a trial", () => {
