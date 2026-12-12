@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { PRO_PROFILE, signInViaForm, stubCloud } from "./cloud-stub";
 
 /**
  * WCAG 2.1 AA contrast for every public route.
@@ -151,11 +152,15 @@ test("every route meets WCAG AA text contrast", async ({ page }) => {
 // reach, and the report is the one page rendered on a LIGHT surface (bg-white),
 // where the muted grey scale has the opposite problem: slate-400 would fail
 // there while it is the only accessible choice on the dark pages.
+// The printable report is Pro-only, so this signs in against the stubbed cloud
+// before measuring it. A free account would see the upgrade gate instead.
 test("job detail and the printable report also meet WCAG AA contrast", async ({
   page,
 }) => {
   await page.goto("/");
   await page.evaluate(() => localStorage.clear());
+  await stubCloud(page, PRO_PROFILE);
+  await signInViaForm(page);
 
   await page.goto("/ampacity");
   await page.getByRole("button", { name: "Save", exact: true }).click();

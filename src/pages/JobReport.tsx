@@ -1,16 +1,20 @@
 import { Link, useParams } from "react-router-dom";
-import { ChevronLeft, Printer } from "lucide-react";
+import { ChevronLeft, Lock, Printer } from "lucide-react";
 import { formatAddress, useJobs, useSavedCalcs } from "../lib/jobs";
 import { EDITION } from "../lib/nec/2023";
+import { useSubscription } from "../lib/subscription";
 
 /**
  * Print-friendly job report (Pro export target). Uses light styling so it
  * prints clean; "Save as PDF" via the browser's print dialog. Works offline.
+ * The printable body is Pro-only, matching the job-detail export link: a
+ * free account that opens this URL sees the upgrade path instead.
  */
 export default function JobReport() {
   const { id } = useParams();
   const job = useJobs().find((j) => j.id === id);
   const calcs = useSavedCalcs().filter((c) => c.jobId === id);
+  const { isPro, loading } = useSubscription();
 
   if (!job) {
     return (
@@ -19,6 +23,39 @@ export default function JobReport() {
         <Link to="/jobs" className="mt-3 inline-block text-brand">
           ← Back to jobs
         </Link>
+      </div>
+    );
+  }
+
+  if (loading || !isPro) {
+    return (
+      <div className="mx-auto max-w-2xl px-4 pt-6">
+        <Link
+          to={`/jobs/${job.id}`}
+          className="mb-6 inline-flex items-center gap-1 text-slate-400"
+        >
+          <ChevronLeft size={20} /> Back
+        </Link>
+        {loading ? (
+          <p className="text-slate-400" role="status">
+            Checking your plan...
+          </p>
+        ) : (
+          <div className="rounded-2xl border border-brand/30 bg-brand/10 p-5 text-center">
+            <h1 className="font-semibold text-slate-100">
+              PDF export is a Pro feature.
+            </h1>
+            <p className="mt-1 text-sm text-slate-300">
+              Upgrade to print this job or save it as a PDF.
+            </p>
+            <Link
+              to="/upgrade"
+              className="mt-4 inline-flex items-center justify-center gap-2 rounded-xl border border-brand/30 bg-brand/10 px-4 py-3 font-semibold text-brand"
+            >
+              <Lock size={16} /> Export PDF (Pro)
+            </Link>
+          </div>
+        )}
       </div>
     );
   }
