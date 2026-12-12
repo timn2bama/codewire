@@ -1,5 +1,23 @@
 import { supabase } from "./supabase";
 
+/**
+ * Billing redirects must be absolute https URLs with no embedded credentials.
+ * The portal and Checkout handlers return Stripe URLs; this rejects a
+ * javascript: or http: payload before the browser navigates.
+ */
+export function secureBillingRedirect(url: string): string {
+  let parsed: URL;
+  try {
+    parsed = new URL(url);
+  } catch {
+    throw new Error("Billing redirect was not a valid URL.");
+  }
+  if (parsed.protocol !== "https:" || parsed.username || parsed.password) {
+    throw new Error("Billing redirect was not a secure URL.");
+  }
+  return parsed.href;
+}
+
 async function authedPost<T>(path: string, body: unknown): Promise<T> {
   if (!supabase) throw new Error("Cloud accounts are not configured.");
   const { data } = await supabase.auth.getSession();
@@ -26,7 +44,7 @@ export async function startCheckout(plan: "monthly" | "yearly") {
     "/api/create-checkout-session",
     { plan },
   );
-  window.location.href = url;
+  window.location.href = secureBillingRedirect(url);
 }
 
 /** Open the Stripe Customer Portal to manage/cancel the subscription. */
@@ -35,5 +53,5 @@ export async function openBillingPortal() {
     "/api/create-portal-session",
     {},
   );
-  window.location.href = url;
+  window.location.href = secureBillingRedirect(url);
 }
