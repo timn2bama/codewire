@@ -40,11 +40,15 @@ you or an electrician before heavy promotion.
 1. **FMC and LFMC conduit areas** (`conduitAreas.ts`) — reviewed and believed
    correct (values match the pattern of genuine Table 4 data), but referenced
    less often; spot-check the sizes you expect to use most before promoting hard.
-2. **18 & 16 AWG ampacity** (`ampacity.ts`, 14 A / 18 A at 90 °C) — these sizes
-   are **not** part of Table 310.16 (which starts at 14 AWG); the values come
-   from small-conductor/fixture-wire context. Low impact (rarely used for a
-   sizing decision). Left in place; remove from the ampacity picker if you want
-   to stay strictly within 310.16.
+2. **18 & 16 AWG copper** (`ampacity.ts`) — Table 310.16 starts at 14 AWG.
+   The 90 °C cells (14 A and 18 A) are small-conductor figures kept so
+   240.4(D)(1) and (D)(2) can size those conductors: 18 AWG copper up to a
+   7 A overcurrent device, 16 AWG copper up to 10 A, and only with a device
+   listed for that size and a continuous-load limit of 5.6 A or 8 A. The
+   60 °C and 75 °C cells are null. A termination set to a column that does
+   not list the size has no usable ampacity under 110.14(C); the calculator
+   shows N/A instead of substituting the 90 °C figure. Aluminum has no
+   18, 16, or 14 AWG row.
 
 ## Methodology notes & limitations
 
