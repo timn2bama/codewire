@@ -19,6 +19,11 @@ const REQUIRED_PATHS = [
   "/jobs",
   "/login",
   "/account",
+  "/voltage-drop-calculator",
+  "/conduit-fill-calculator",
+  "/conduit-bending-calculator",
+  "/box-fill-calculator",
+  "/wire-ampacity-calculator",
 ];
 
 describe("routeMetadata content", () => {

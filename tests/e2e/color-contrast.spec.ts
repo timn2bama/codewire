@@ -31,6 +31,11 @@ const ROUTES = [
   "/ampacity",
   "/box-fill",
   "/conduit-bending",
+  "/voltage-drop-calculator",
+  "/conduit-fill-calculator",
+  "/conduit-bending-calculator",
+  "/box-fill-calculator",
+  "/wire-ampacity-calculator",
 ] as const;
 
 interface ContrastFailure {

@@ -25,6 +25,31 @@
     "description": "Free conduit bending calculator for electricians: offsets, three- and four-point saddles, and 90° stub-ups. Get mark distances, shrink and multipliers instantly."
   },
   {
+    "path": "/voltage-drop-calculator",
+    "title": "Voltage Drop Calculator NEC — Codewire",
+    "description": "Voltage drop calculator for the NEC. Check percent drop with the circular-mil method and Chapter 9 Table 8, against the 3% and 5% informational notes to 210.19 and 215.2."
+  },
+  {
+    "path": "/conduit-fill-calculator",
+    "title": "Conduit Fill Calculator — NEC Chapter 9 — Codewire",
+    "description": "Conduit fill calculator using NEC Chapter 9 Table 1, Table 4, and Table 5. See fill percentage, pass or fail, and the smallest conduit that fits."
+  },
+  {
+    "path": "/conduit-bending-calculator",
+    "title": "Conduit Bending Calculator — Offsets, Saddles, Shrink — Codewire",
+    "description": "Conduit bending calculator for offsets, three- and four-point saddles, and 90° stub-ups. Get the distance between marks, the multiplier, and shrink."
+  },
+  {
+    "path": "/box-fill-calculator",
+    "title": "Box Fill Calculator — NEC 314.16 — Codewire",
+    "description": "Box fill calculator for NEC 314.16. Total the Table 314.16(B) allowances for conductors, devices, clamps, and equipment grounds against the box volume."
+  },
+  {
+    "path": "/wire-ampacity-calculator",
+    "title": "Wire Ampacity Calculator — NEC 310.16 — Codewire",
+    "description": "Wire ampacity calculator for NEC Table 310.16 with 310.15 temperature and bundling adjustments, 110.14(C) termination limits, and 240.4(D) small-conductor caps."
+  },
+  {
     "path": "/about",
     "title": "What is Codewire? NEC Calculators for Electricians",
     "description": "Codewire is a fast, offline app that puts five NEC calculators in one place for electricians: voltage drop, conduit fill, conduit bending, box fill and wire ampacity."

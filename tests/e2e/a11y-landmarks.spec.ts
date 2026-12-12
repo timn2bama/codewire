@@ -16,6 +16,11 @@ const ROUTES = [
   "/conduit-fill",
   "/box-fill",
   "/conduit-bending",
+  "/voltage-drop-calculator",
+  "/conduit-fill-calculator",
+  "/conduit-bending-calculator",
+  "/box-fill-calculator",
+  "/wire-ampacity-calculator",
 ] as const;
 
 // Lighthouse reported "Document does not have a main landmark" on every route
