@@ -116,7 +116,9 @@ test("a derated ampacity is never rounded up past its own load badge", async ({
   // "30.0 A" would leave only one).
   await page.getByLabel("Ambient temp").fill("30");
   await expect(page.getByText("30 A", { exact: true })).toHaveCount(2);
-  await expect(page.getByText("carries 25 A")).toBeVisible();
+  // Ampacity is 30 A, above this 25 A load, but 240.4(D)(4) limits 12 AWG
+  // copper to a 20 A overcurrent device. The badge follows that cap.
+  await expect(page.getByText("240.4(D) max 20 A")).toBeVisible();
 });
 
 test("the size suggestion follows 240.4(D) and says why", async ({ page }) => {
@@ -126,14 +128,20 @@ test("the size suggestion follows 240.4(D) and says why", async ({ page }) => {
   const suggestion = (name: string) =>
     page.getByRole("button", { name, exact: false });
 
-  // 30 A is exactly the 10 AWG copper allowance, so the row names that size
-  // and does not claim an overcurrent upsize.
+  // 30 A is exactly the 10 AWG copper allowance. Usable ampacity is the
+  // 35 A termination limit; the card also shows the 30 A overcurrent cap.
+  // The suggestion row does not claim an upsize.
+  await expect(page.getByText("35 A")).toBeVisible();
+  await expect(page.getByText("240.4(D):")).toBeVisible();
   await expect(suggestion("10 AWG")).toBeVisible();
   await expect(page.getByText("NEC 240.4(D)")).toHaveCount(0);
 
   // 14 AWG copper carries 20 A at a 75 °C termination, but 240.4(D)(3) limits
-  // its overcurrent device to 15 A, so the suggestion steps up to 12 AWG.
+  // its overcurrent device to 15 A. The card says so, and the suggestion
+  // steps up to 12 AWG.
   await load.fill("20");
+  await page.getByLabel("Wire size").selectOption("14");
+  await expect(page.getByText("240.4(D) max 15 A")).toBeVisible();
   await expect(suggestion("12 AWG")).toBeVisible();
   await expect(page.getByText(/limits 14 AWG copper to a 15 A/)).toBeVisible();
   await suggestion("12 AWG").click();
@@ -158,12 +166,29 @@ test("the size suggestion follows 240.4(D) and says why", async ({ page }) => {
     ),
   ).toBeVisible();
 
-  // 18 AWG copper is legal for a 5 A load only with the 240.4(D)(1) conditions.
+  // 18 AWG copper is listed only in the 90 °C column. The default 75 °C
+  // termination therefore has no usable ampacity (110.14(C)), and a 5 A
+  // load is offered 14 AWG instead.
   await page.getByRole("button", { name: "Copper" }).click();
+  await page.getByLabel("Wire size").selectOption("18");
+  await page.getByLabel("Termination rating").selectOption("75");
   await load.fill("5");
+  await expect(page.getByText("N/A")).toBeVisible();
+  await expect(
+    page.getByText(/Not permitted at a 75 °C termination/),
+  ).toBeVisible();
+  await expect(page.getByText("not permitted", { exact: true })).toBeVisible();
+  await expect(suggestion("14 AWG")).toBeVisible();
+
+  // A 90 °C termination lists 18 AWG. The card shows the 14 A table ampacity
+  // and the 7 A overcurrent cap, and the suggestion names 18 AWG with the
+  // 240.4(D)(1) conditions.
+  await page.getByLabel("Termination rating").selectOption("90");
+  await expect(page.getByText("N/A")).toHaveCount(0);
   await expect(suggestion("18 AWG")).toBeVisible();
   await expect(page.getByText(/cannot exceed 5\.6 A/)).toBeVisible();
   await expect(page.getByText(/NEC 240\.4\(D\)\(1\)/)).toBeVisible();
+  await expect(page.getByText("240.4(D):")).toBeVisible();
 
   // Clearing ambient withdraws the suggestion and the code note together.
   await page.getByLabel("Ambient temp").fill("");

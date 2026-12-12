@@ -17,7 +17,8 @@ export interface AmpacityInput {
   currentCarrying: number;
   /**
    * Termination temperature limit per 110.14(C). Final ampacity may not
-   * exceed the base ampacity in this column. Defaults to 75 °C.
+   * exceed the base ampacity in this column. A column that does not list
+   * the size yields no usable ampacity. Defaults to 75 °C.
    */
   terminationRating?: TempRating;
 }
@@ -28,8 +29,17 @@ export interface AmpacityResult {
   bundlingFactor: number;
   derated: number | null; // base * ambient * bundling
   terminationLimit: number | null; // base at terminationRating
-  /** Final usable ampacity = min(derated, terminationLimit). */
+  /**
+   * Final usable ampacity = min(derated, terminationLimit). Null when the
+   * size is unlisted, or when the termination column does not list it.
+   */
   ampacity: number | null;
+  /**
+   * The insulation column lists this size and the termination column does
+   * not. 110.14(C) then allows no usable ampacity; the 90 °C figure is not
+   * used in its place.
+   */
+  terminationUnlisted: boolean;
 }
 
 export function calcAmpacity(input: AmpacityInput): AmpacityResult {
@@ -48,10 +58,15 @@ export function calcAmpacity(input: AmpacityInput): AmpacityResult {
       ? base * ambientFactor * bundlingFactor
       : null;
 
-  let ampacity: number | null = derated;
-  if (derated !== null && terminationLimit !== null) {
-    ampacity = Math.min(derated, terminationLimit);
-  }
+  // A null termination cell used to leave ampacity equal to the derated
+  // insulation-column value. 18 and 16 AWG copper are listed only at 90 °C,
+  // so the default 75 °C termination reported 14 A and 18 A. 110.14(C) has
+  // no ampacity to apply when that column does not list the size.
+  const terminationUnlisted = derated !== null && terminationLimit === null;
+  const ampacity =
+    derated !== null && terminationLimit !== null
+      ? Math.min(derated, terminationLimit)
+      : null;
 
   return {
     base,
@@ -60,6 +75,7 @@ export function calcAmpacity(input: AmpacityInput): AmpacityResult {
     derated,
     terminationLimit,
     ampacity,
+    terminationUnlisted,
   };
 }
 

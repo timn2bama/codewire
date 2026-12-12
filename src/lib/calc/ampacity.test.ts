@@ -42,6 +42,60 @@ describe("ampacity with derating (310.16, 310.15)", () => {
     expect(r.ampacity).toBeCloseTo(54.6, 1);
   });
 
+  it("withholds usable ampacity when the termination column does not list the size", () => {
+    // 18 and 16 AWG copper are stored only in the 90 °C column. The page
+    // defaults to a 75 °C termination, and 110.14(C) cannot apply a column
+    // that does not list them. The old code returned the 90 °C figure (14 A
+    // and 18 A) anyway.
+    const awg18 = calcAmpacity({
+      material: "cu",
+      size: "18",
+      tempRating: 90,
+      ambientC: 30,
+      currentCarrying: 1,
+      terminationRating: 75,
+    });
+    expect(awg18.base).toBe(14);
+    expect(awg18.derated).toBe(14);
+    expect(awg18.terminationLimit).toBeNull();
+    expect(awg18.ampacity).toBeNull();
+    expect(awg18.terminationUnlisted).toBe(true);
+
+    const awg16 = calcAmpacity({
+      material: "cu",
+      size: "16",
+      tempRating: 90,
+      ambientC: 30,
+      currentCarrying: 1,
+    });
+    expect(awg16.base).toBe(18);
+    expect(awg16.terminationLimit).toBeNull();
+    expect(awg16.ampacity).toBeNull();
+    expect(awg16.terminationUnlisted).toBe(true);
+
+    const at90 = calcAmpacity({
+      material: "cu",
+      size: "18",
+      tempRating: 90,
+      ambientC: 30,
+      currentCarrying: 1,
+      terminationRating: 90,
+    });
+    expect(at90.ampacity).toBe(14);
+    expect(at90.terminationUnlisted).toBe(false);
+
+    const awg16at60 = calcAmpacity({
+      material: "cu",
+      size: "16",
+      tempRating: 90,
+      ambientC: 30,
+      currentCarrying: 1,
+      terminationRating: 60,
+    });
+    expect(awg16at60.ampacity).toBeNull();
+    expect(awg16at60.terminationUnlisted).toBe(true);
+  });
+
   it("returns null base for unlisted aluminum 14 AWG", () => {
     const r = calcAmpacity({
       material: "al",
@@ -52,6 +106,7 @@ describe("ampacity with derating (310.16, 310.15)", () => {
     });
     expect(r.base).toBeNull();
     expect(r.ampacity).toBeNull();
+    expect(r.terminationUnlisted).toBe(false);
   });
 
   it("recommendAmpacitySize picks a size that carries the load", () => {
@@ -102,13 +157,12 @@ describe("ampacity with derating (310.16, 310.15)", () => {
     });
 
     it("sizes copper at each 240.4(D) boundary", () => {
-      // 90 °C column, 75 °C termination. 18/16 AWG have no 75 °C value, so
-      // their usable ampacity stays the 90 °C figure (14 A and 18 A), which
-      // is why the overcurrent cap — not ampacity — is what rejects them.
-      expect(recommendAmpacitySize(copper, 5)).toBe("18");
-      expect(recommendAmpacitySize(copper, 7)).toBe("18");
-      expect(recommendAmpacitySize(copper, 8)).toBe("16");
-      expect(recommendAmpacitySize(copper, 10)).toBe("16");
+      // 75 °C termination does not list 18 or 16 AWG, so those sizes are not
+      // offered. 14 AWG (15 A cap, 20 A at 75 °C) is the smallest that is.
+      expect(recommendAmpacitySize(copper, 5)).toBe("14");
+      expect(recommendAmpacitySize(copper, 7)).toBe("14");
+      expect(recommendAmpacitySize(copper, 8)).toBe("14");
+      expect(recommendAmpacitySize(copper, 10)).toBe("14");
       expect(recommendAmpacitySize(copper, 11)).toBe("14");
       expect(recommendAmpacitySize(copper, 15)).toBe("14");
       expect(recommendAmpacitySize(copper, 16)).toBe("12");
@@ -120,6 +174,26 @@ describe("ampacity with derating (310.16, 310.15)", () => {
       expect(recommendAmpacitySize(copper, 35)).toBe("8");
       // 8 AWG copper at 75 °C is 50 A and is not a 240.4(D) size.
       expect(recommendAmpacitySize(copper, 45)).toBe("8");
+    });
+
+    it("sizes 18 and 16 AWG copper only from a termination column that lists them", () => {
+      const at90 = { ...copper, terminationRating: 90 as const };
+      expect(recommendAmpacitySize(at90, 5)).toBe("18");
+      expect(recommendAmpacitySize(at90, 7)).toBe("18");
+      expect(recommendAmpacitySize(at90, 8)).toBe("16");
+      expect(recommendAmpacitySize(at90, 10)).toBe("16");
+      expect(recommendAmpacitySize(at90, 11)).toBe("14");
+      expect(recommendAmpacitySize(at90, 15)).toBe("14");
+      expect(smallConductorNotes(at90, 5, "18")).toEqual([
+        "18 AWG copper can be used at this load only with an overcurrent device listed for 18 AWG copper, or a Class CC, J, or T fuse. A continuous load cannot exceed 5.6 A (NEC 240.4(D)(1)).",
+      ]);
+      expect(smallConductorNotes(at90, 8, "16")).toEqual([
+        "NEC 240.4(D) limits 18 AWG copper to a 7 A overcurrent device, so 16 AWG is the smallest size that can be protected at 8 A. Tap conductors and motor circuits under 240.4(E) and (G) can allow a smaller size.",
+        "16 AWG copper can be used at this load only with an overcurrent device listed for 16 AWG copper, or a Class CC, J, or T fuse. A continuous load cannot exceed 8 A (NEC 240.4(D)(2)).",
+      ]);
+      // The same 5 A load at the default 75 °C termination cannot use 18 AWG.
+      expect(recommendAmpacitySize(copper, 5)).toBe("14");
+      expect(smallConductorNotes(copper, 5, "14")).toEqual([]);
     });
 
     it("sizes aluminum and copper-clad aluminum at the 15 A and 25 A caps", () => {
@@ -196,13 +270,6 @@ describe("ampacity with derating (310.16, 310.15)", () => {
         "NEC 240.4(D) limits 10 AWG aluminum and copper-clad aluminum to a 25 A overcurrent device, so 8 AWG is the smallest size that can be protected at 30 A. Tap conductors and motor circuits under 240.4(E) and (G) can allow a smaller size.",
       ]);
       expect(smallConductorNotes(copper, 30, "10")).toEqual([]);
-      expect(smallConductorNotes(copper, 5, "18")).toEqual([
-        "18 AWG copper can be used at this load only with an overcurrent device listed for 18 AWG copper, or a Class CC, J, or T fuse. A continuous load cannot exceed 5.6 A (NEC 240.4(D)(1)).",
-      ]);
-      expect(smallConductorNotes(copper, 8, "16")).toEqual([
-        "NEC 240.4(D) limits 18 AWG copper to a 7 A overcurrent device, so 16 AWG is the smallest size that can be protected at 8 A. Tap conductors and motor circuits under 240.4(E) and (G) can allow a smaller size.",
-        "16 AWG copper can be used at this load only with an overcurrent device listed for 16 AWG copper, or a Class CC, J, or T fuse. A continuous load cannot exceed 8 A (NEC 240.4(D)(2)).",
-      ]);
       expect(smallConductorNotes(copper, 20, null)).toEqual([]);
     });
   });

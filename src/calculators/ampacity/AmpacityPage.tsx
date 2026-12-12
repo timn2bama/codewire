@@ -14,6 +14,7 @@ import {
   calcAmpacity,
   recommendAmpacitySize,
   smallConductorNotes,
+  smallConductorOcpdLimit,
 } from "../../lib/calc/ampacity";
 
 interface State {
@@ -121,11 +122,23 @@ export default function AmpacityPage() {
   // derated value and no rule rounds it up, so truncate to a tenth of an ampere
   // (normalising float noise so 54.599999999999994 stays 54.6) and never
   // display a figure larger than the computed ampacity.
-  const ampacityStr =
-    r.ampacity === null
+  const ocpdLimit = smallConductorOcpdLimit(s.material, s.size);
+  const ampacityStr = r.terminationUnlisted
+    ? "N/A"
+    : r.ampacity === null
       ? "—"
       : `${Math.floor(Number((r.ampacity * 10).toFixed(6))) / 10} A`;
-  const carriesLoad = r.ampacity !== null && load > 0 && r.ampacity >= load;
+  const ampacityCoversLoad =
+    r.ampacity !== null && load > 0 && r.ampacity >= load;
+  const ocpdCoversLoad = ocpdLimit === undefined || ocpdLimit >= load;
+  const carriesLoad = ampacityCoversLoad && ocpdCoversLoad;
+  const failText = r.terminationUnlisted
+    ? "not permitted"
+    : ampacityCoversLoad && ocpdLimit !== undefined && ocpdLimit < load
+      ? `240.4(D) max ${ocpdLimit} A`
+      : `< ${load} A`;
+  const showOcpdLimit =
+    ocpdLimit !== undefined && r.ampacity !== null && !r.terminationUnlisted;
 
   return (
     <CalculatorShell
@@ -163,10 +176,13 @@ export default function AmpacityPage() {
               label: "Derated",
               value: r.derated === null ? "—" : `${r.derated.toFixed(1)} A`,
             },
+            ...(showOcpdLimit
+              ? [{ label: "240.4(D)", value: `${ocpdLimit} A` }]
+              : []),
           ]}
           pass={load > 0 ? carriesLoad : undefined}
           passText={`carries ${load} A`}
-          failText={`< ${load} A`}
+          failText={failText}
         />
         )
       }
@@ -268,8 +284,10 @@ export default function AmpacityPage() {
       {!invalid && (
         <p className="text-xs text-slate-400">
           Factors: ambient {r.ambientFactor ?? "—"} × bundling{" "}
-          {r.bundlingFactor}. Final ampacity is limited by the termination
-          temperature per 110.14(C).
+          {r.bundlingFactor}.{" "}
+          {r.terminationUnlisted
+            ? `Not permitted at a ${s.terminationRating} °C termination. This size is not listed in that column, so 110.14(C) gives it no usable ampacity.`
+            : "Final ampacity is limited by the termination temperature per 110.14(C)."}
         </p>
       )}
     </CalculatorShell>
