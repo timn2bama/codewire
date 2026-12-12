@@ -65,7 +65,9 @@ where id = '33333333-3333-4333-8333-333333333333'::uuid;
 
 select pg_catalog.set_config(
   'codewire.cancel_test_epoch',
-  pg_catalog.floor(pg_catalog.extract(epoch from pg_catalog.clock_timestamp()))::text,
+  pg_catalog.floor(
+    extract(epoch from pg_catalog.clock_timestamp())
+  )::bigint::text,
   true
 );
 
