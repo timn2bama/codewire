@@ -42,9 +42,9 @@ export default function JobReport() {
           </p>
         ) : (
           <div className="rounded-2xl border border-brand/30 bg-brand/10 p-5 text-center">
-            <p className="font-semibold text-slate-100">
+            <h1 className="font-semibold text-slate-100">
               PDF export is a Pro feature.
-            </p>
+            </h1>
             <p className="mt-1 text-sm text-slate-300">
               Upgrade to print this job or save it as a PDF.
             </p>
