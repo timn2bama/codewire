@@ -1,18 +1,19 @@
 import { useState } from "react";
 import { track } from "@vercel/analytics";
 import { Link, useNavigate } from "react-router-dom";
-import { ChevronLeft, Check, Cloud, Infinity as Inf, FileDown, RefreshCw } from "lucide-react";
+import { ChevronLeft, Check, Cloud, Infinity as Inf, FileDown } from "lucide-react";
 import { useAuth } from "../lib/auth";
 import { useSubscription } from "../lib/subscription";
 import { openBillingPortal, startCheckout } from "../lib/billing";
 import { getUpgradeBillingView } from "../lib/billingUi";
+import { ProComparison } from "../components/ProComparison";
+import { PRO_BENEFITS } from "../lib/proPitch";
 
-const BENEFITS = [
-  { icon: Cloud, text: "Cloud sync & backup across all your devices" },
-  { icon: Inf, text: "Unlimited saved jobs (free plan keeps 2)" },
-  { icon: FileDown, text: "Export job reports to PDF" },
-  { icon: RefreshCw, text: "NEC live code-table updates (coming soon)" },
-];
+const BENEFIT_ICONS = {
+  report: FileDown,
+  jobs: Inf,
+  sync: Cloud,
+} as const;
 
 export default function Upgrade() {
   const navigate = useNavigate();
@@ -80,23 +81,33 @@ export default function Upgrade() {
       </header>
 
       <p className="text-slate-300">
-        The calculators are always free. <strong>Pro</strong> keeps your jobs safe
-        and synced, and unlocks the field workflow.
+        The calculators are always free and work offline. <strong>Pro</strong> is
+        the job record: a PDF you can hand to an inspector or a customer, more
+        saved jobs than the free plan allows, and those jobs on every device you
+        sign in to.
       </p>
 
-      <div className="mt-5 space-y-3">
-        {BENEFITS.map((b) => {
-          const Icon = b.icon;
+      <div className="mt-5 space-y-4">
+        {PRO_BENEFITS.map((benefit) => {
+          const Icon = BENEFIT_ICONS[benefit.id];
           return (
-            <div key={b.text} className="flex items-center gap-3">
+            <div key={benefit.id} className="flex items-start gap-3">
               <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand/15 text-brand">
                 <Icon size={20} />
               </span>
-              <span className="text-slate-200">{b.text}</span>
+              <span className="text-slate-200">
+                <strong className="text-slate-100">{benefit.title}.</strong>{" "}
+                {benefit.text}
+              </span>
             </div>
           );
         })}
       </div>
+
+      <h2 className="mb-2 mt-7 text-sm font-semibold uppercase tracking-wide text-slate-400">
+        Free vs Pro
+      </h2>
+      <ProComparison />
 
       {billingView.kind === "pro" ? (
         <div className="mt-7 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-center">
