@@ -74,12 +74,17 @@ test("a blank ambient temperature suppresses the ampacity result", async ({
   // beside the message saying the temperature was missing. An incomplete
   // input must not display a correction factor either.
   await expect(page.getByText("Factors: ambient")).toHaveCount(0);
+  // Same incomplete input used to leave the size suggestion on screen, where
+  // a null recommendation read as "none in table".
+  await expect(page.getByText("Smallest size for")).toHaveCount(0);
+  await expect(page.getByText("none in table")).toHaveCount(0);
 
   // A real ambient temperature restores the result and the save affordance.
   await ambient.fill("30");
   await expect(result).toBeVisible();
   await expect(save).toBeVisible();
   await expect(page.getByText("Factors: ambient")).toBeVisible();
+  await expect(page.getByText("Smallest size for")).toBeVisible();
 });
 
 test("a derated ampacity is never rounded up past its own load badge", async ({
@@ -112,4 +117,60 @@ test("a derated ampacity is never rounded up past its own load badge", async ({
   await page.getByLabel("Ambient temp").fill("30");
   await expect(page.getByText("30 A", { exact: true })).toHaveCount(2);
   await expect(page.getByText("carries 25 A")).toBeVisible();
+});
+
+test("the size suggestion follows 240.4(D) and says why", async ({ page }) => {
+  await page.goto("/ampacity");
+
+  const load = page.getByLabel("Load (optional)");
+  const suggestion = (name: string) =>
+    page.getByRole("button", { name, exact: false });
+
+  // 30 A is exactly the 10 AWG copper allowance, so the row names that size
+  // and does not claim an overcurrent upsize.
+  await expect(suggestion("10 AWG")).toBeVisible();
+  await expect(page.getByText("NEC 240.4(D)")).toHaveCount(0);
+
+  // 14 AWG copper carries 20 A at a 75 °C termination, but 240.4(D)(3) limits
+  // its overcurrent device to 15 A, so the suggestion steps up to 12 AWG.
+  await load.fill("20");
+  await expect(suggestion("12 AWG")).toBeVisible();
+  await expect(page.getByText(/limits 14 AWG copper to a 15 A/)).toBeVisible();
+  await suggestion("12 AWG").click();
+  await expect(page.getByLabel("Wire size")).toHaveValue("12");
+
+  // 12 AWG aluminum carries that same 20 A, and 240.4(D)(6) limits it to 15 A.
+  // 10 AWG aluminum is the smallest size that can be protected at 20 A.
+  await page.getByRole("button", { name: "Aluminum" }).click();
+  await expect(suggestion("10 AWG")).toBeVisible();
+  await expect(
+    page.getByText(
+      /limits 12 AWG aluminum and copper-clad aluminum to a 15 A/,
+    ),
+  ).toBeVisible();
+
+  // 10 AWG aluminum's 75 °C ampacity is 30 A, but 240.4(D)(7) stops at 25 A.
+  await load.fill("30");
+  await expect(suggestion("8 AWG")).toBeVisible();
+  await expect(
+    page.getByText(
+      /limits 10 AWG aluminum and copper-clad aluminum to a 25 A/,
+    ),
+  ).toBeVisible();
+
+  // 18 AWG copper is legal for a 5 A load only with the 240.4(D)(1) conditions.
+  await page.getByRole("button", { name: "Copper" }).click();
+  await load.fill("5");
+  await expect(suggestion("18 AWG")).toBeVisible();
+  await expect(page.getByText(/cannot exceed 5\.6 A/)).toBeVisible();
+  await expect(page.getByText(/NEC 240\.4\(D\)\(1\)/)).toBeVisible();
+
+  // Clearing ambient withdraws the suggestion and the code note together.
+  await page.getByLabel("Ambient temp").fill("");
+  await expect(page.getByText("Smallest size for")).toHaveCount(0);
+  await expect(page.getByText("NEC 240.4(D)")).toHaveCount(0);
+
+  await page.getByLabel("Ambient temp").fill("30");
+  await expect(suggestion("18 AWG")).toBeVisible();
+  await expect(page.getByText(/NEC 240\.4\(D\)\(1\)/)).toBeVisible();
 });
