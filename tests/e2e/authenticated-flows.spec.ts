@@ -213,6 +213,27 @@ test("gates the report export behind Pro and points a free account at checkout",
   await expect(gate).toHaveAttribute("href", "/upgrade");
 });
 
+test("a free account that opens the report URL sees the upgrade path, not the print view", async ({
+  page,
+}) => {
+  await stubCloud(page);
+  await signInViaForm(page);
+  await createJobWithCalculation(page, "Direct Report Probe");
+
+  await page.goto("/jobs");
+  await page.getByRole("link", { name: /Direct Report Probe/ }).click();
+  const jobUrl = page.url();
+  await page.goto(`${jobUrl}/report`);
+
+  await expect(page.getByText("PDF export is a Pro feature.")).toBeVisible();
+  await expect(page.getByRole("link", { name: /Export PDF \(Pro\)/ })).toHaveAttribute(
+    "href",
+    "/upgrade",
+  );
+  await expect(page.getByRole("button", { name: /Print \/ Save as PDF/ })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Codewire — Job Report" })).toHaveCount(0);
+});
+
 test("exports a Pro job report through the print dialog", async ({ page }) => {
   await stubCloud(page, PRO_PROFILE);
   await signInViaForm(page);
