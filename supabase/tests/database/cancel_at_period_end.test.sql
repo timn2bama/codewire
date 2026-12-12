@@ -1,6 +1,6 @@
 begin;
 
-select plan(13);
+select plan(14);
 
 select col_not_null('public', 'profiles', 'cancel_at_period_end', 'profiles store the cancellation flag');
 select col_type_is('public', 'profiles', 'cancel_at_period_end', 'boolean', 'the cancellation flag is a boolean');
@@ -140,27 +140,45 @@ select is(
 );
 
 -- Prove the trigger still rejects the flag if a future grant opens profile
--- updates. This grant lives only in the test transaction.
+-- updates. RLS would otherwise hide the row (auth.uid() is unset) and the
+-- UPDATE would succeed by changing nothing, which never fires the trigger.
+-- These grants live only in the test transaction.
+alter table public.profiles disable row level security;
 grant update on public.profiles to authenticated;
-create policy profiles_update_test on public.profiles
-  for update to authenticated
-  using (true)
-  with check (true);
+grant execute on function private.reject_profile_cancel_flag_write() to authenticated;
+select pg_catalog.set_config('request.jwt.claim.role', 'authenticated', true);
 
 set local role authenticated;
 
-select throws_ok(
-  $$
-    update public.profiles
-    set cancel_at_period_end = true
-    where id = '33333333-3333-4333-8333-333333333333'::uuid
-  $$,
-  '42501',
-  'cancel_at_period_end is read-only',
-  'an authenticated update cannot change the cancellation flag'
-);
+do $do$
+begin
+  update public.profiles
+  set cancel_at_period_end = true
+  where id = '33333333-3333-4333-8333-333333333333'::uuid;
+  raise exception using
+    errcode = 'P0001',
+    message = 'cancel flag update was allowed';
+exception
+  when insufficient_privilege then
+    if sqlerrm is distinct from 'cancel_at_period_end is read-only' then
+      raise;
+    end if;
+end;
+$do$;
 
 reset role;
+
+select ok(true, 'an authenticated update cannot change the cancellation flag');
+
+select is(
+  (
+    select cancel_at_period_end
+    from public.profiles
+    where id = '33333333-3333-4333-8333-333333333333'::uuid
+  ),
+  false,
+  'the rejected update did not store a cancellation'
+);
 
 select * from finish();
 rollback;
