@@ -10,7 +10,12 @@ import { listedValue, usePersistentState } from "../../lib/usePersistentState";
 import { useLoadSavedState } from "../../lib/useLoadSavedState";
 import { sizeLabel, WIRE_SIZES } from "../../lib/nec/types";
 import type { Material, TempRating, WireSize } from "../../lib/nec/types";
-import { calcAmpacity, recommendAmpacitySize } from "../../lib/calc/ampacity";
+import {
+  calcAmpacity,
+  recommendAmpacitySize,
+  smallConductorNotes,
+  smallConductorOcpdLimit,
+} from "../../lib/calc/ampacity";
 
 interface State {
   material: Material;
@@ -90,30 +95,25 @@ export default function AmpacityPage() {
   const ambientInvalid = s.ambientC === "" || !Number.isFinite(ambientC);
   const invalid = ambientInvalid || currentCarryingInvalid;
 
-  const input = {
+  const suggestionInput = {
     material: s.material,
-    size: s.size,
     tempRating: s.tempRating,
     ambientC,
     currentCarrying: currentCarrying || 1,
     terminationRating: s.terminationRating,
   };
+  const input = { ...suggestionInput, size: s.size };
 
   const r = calcAmpacity(input);
   const load = num(s.load);
   const recommended =
     load > 0 && !invalid
-      ? recommendAmpacitySize(
-          {
-            material: s.material,
-            tempRating: s.tempRating,
-            ambientC,
-            currentCarrying: currentCarrying || 1,
-            terminationRating: s.terminationRating,
-          },
-          load,
-        )
+      ? recommendAmpacitySize(suggestionInput, load)
       : null;
+  const suggestionNotes =
+    recommended !== null
+      ? smallConductorNotes(suggestionInput, load, recommended)
+      : [];
 
   // toFixed(0) rounded the usable ampacity to the nearest ampere, so a derated
   // 24.6 A was shown as "25 A" while carriesLoad compared the unrounded 24.6 —
@@ -122,11 +122,23 @@ export default function AmpacityPage() {
   // derated value and no rule rounds it up, so truncate to a tenth of an ampere
   // (normalising float noise so 54.599999999999994 stays 54.6) and never
   // display a figure larger than the computed ampacity.
-  const ampacityStr =
-    r.ampacity === null
+  const ocpdLimit = smallConductorOcpdLimit(s.material, s.size);
+  const ampacityStr = r.terminationUnlisted
+    ? "N/A"
+    : r.ampacity === null
       ? "—"
       : `${Math.floor(Number((r.ampacity * 10).toFixed(6))) / 10} A`;
-  const carriesLoad = r.ampacity !== null && load > 0 && r.ampacity >= load;
+  const ampacityCoversLoad =
+    r.ampacity !== null && load > 0 && r.ampacity >= load;
+  const ocpdCoversLoad = ocpdLimit === undefined || ocpdLimit >= load;
+  const carriesLoad = ampacityCoversLoad && ocpdCoversLoad;
+  const failText = r.terminationUnlisted
+    ? "not permitted"
+    : ampacityCoversLoad && ocpdLimit !== undefined && ocpdLimit < load
+      ? `240.4(D) max ${ocpdLimit} A`
+      : `< ${load} A`;
+  const showOcpdLimit =
+    ocpdLimit !== undefined && r.ampacity !== null && !r.terminationUnlisted;
 
   return (
     <CalculatorShell
@@ -164,10 +176,13 @@ export default function AmpacityPage() {
               label: "Derated",
               value: r.derated === null ? "—" : `${r.derated.toFixed(1)} A`,
             },
+            ...(showOcpdLimit
+              ? [{ label: "240.4(D)", value: `${ocpdLimit} A` }]
+              : []),
           ]}
           pass={load > 0 ? carriesLoad : undefined}
           passText={`carries ${load} A`}
-          failText={`< ${load} A`}
+          failText={failText}
         />
         )
       }
@@ -227,27 +242,52 @@ export default function AmpacityPage() {
         </div>
       </FieldGroup>
 
-      <div className="rounded-xl border border-slate-800 bg-slate-900 p-3 text-sm">
-        <span className="text-slate-400">Smallest size for {load || 0} A: </span>
-        {load > 0 && recommended ? (
-          <button
-            className="inline-flex min-h-6 items-center font-semibold text-brand underline-offset-2 hover:underline"
-            onClick={() => set("size", recommended)}
-          >
-            {sizeLabel(recommended)} →
-          </button>
-        ) : (
-          <span className="text-slate-400">
-            {load > 0 ? "none in table" : "enter a load"}
-          </span>
-        )}
-      </div>
+      {/* Withheld while the input is invalid: `recommended` is null for an
+          incomplete conductor count or ambient temperature, which used to
+          print "none in table" — an engineering claim that no wire in the
+          table carries the load, when the real cause was missing input. */}
+      {!invalid && (
+        <div className="rounded-xl border border-slate-800 bg-slate-900 p-3 text-sm">
+          <div>
+            <span className="text-slate-400">
+              Smallest size for {load || 0} A:{" "}
+            </span>
+            {load > 0 && recommended ? (
+              <button
+                type="button"
+                className="inline-flex min-h-6 items-center font-semibold text-brand underline-offset-2 hover:underline"
+                aria-describedby={
+                  suggestionNotes.length > 0 ? "ampacity-size-notes" : undefined
+                }
+                onClick={() => set("size", recommended)}
+              >
+                {sizeLabel(recommended)} →
+              </button>
+            ) : (
+              <span className="text-slate-400">
+                {load > 0 ? "none in table" : "enter a load"}
+              </span>
+            )}
+          </div>
+          {suggestionNotes.length > 0 && (
+            <div id="ampacity-size-notes" className="mt-2 space-y-1">
+              {suggestionNotes.map((note) => (
+                <p key={note} className="text-xs leading-5 text-slate-300">
+                  {note}
+                </p>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
 
       {!invalid && (
         <p className="text-xs text-slate-400">
           Factors: ambient {r.ambientFactor ?? "—"} × bundling{" "}
-          {r.bundlingFactor}. Final ampacity is limited by the termination
-          temperature per 110.14(C).
+          {r.bundlingFactor}.{" "}
+          {r.terminationUnlisted
+            ? `Not permitted at a ${s.terminationRating} °C termination. This size is not listed in that column, so 110.14(C) gives it no usable ampacity.`
+            : "Final ampacity is limited by the termination temperature per 110.14(C)."}
         </p>
       )}
     </CalculatorShell>
