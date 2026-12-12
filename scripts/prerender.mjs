@@ -217,7 +217,7 @@ function bodyHtml(r) {
     )
     .join("");
   return `
-      <main style="max-width: 42rem; margin: 0 auto; padding: 1.5rem">
+      <main class="crawl-fallback">
         <h1>${esc(r.h1)}</h1>
         <p>${esc(r.intro)}</p>
         <h2>How to use it</h2>
@@ -325,7 +325,7 @@ function guideBody(g) {
     .map((f) => `<div><h3>${esc(f.q)}</h3><p>${esc(f.a)}</p></div>`)
     .join("");
   return `
-      <main style="max-width: 42rem; margin: 0 auto; padding: 1.5rem">
+      <main class="crawl-fallback">
         <h1>${esc(g.h1)}</h1>
         ${g.html}
         <p><a href="${escAttr(g.calcPath)}">${esc(g.calcLabel)}</a></p>
