@@ -2,6 +2,8 @@ import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { Briefcase, HelpCircle, Search, UserCircle, Zap } from "lucide-react";
 import { CALCULATORS } from "../calculators/registry";
+import { ProComparison } from "../components/ProComparison";
+import { PRO_BENEFITS } from "../lib/proPitch";
 
 export default function Home() {
   const [query, setQuery] = useState("");
@@ -103,6 +105,37 @@ export default function Home() {
           </p>
         )}
       </div>
+
+      <section
+        aria-labelledby="pro-pitch-heading"
+        className="mt-8 rounded-2xl border border-slate-800 bg-slate-900 p-4"
+      >
+        <h2 id="pro-pitch-heading" className="text-lg font-bold">
+          Hand the calculations to the inspector
+        </h2>
+        <p className="mt-2 text-sm leading-relaxed text-slate-300">
+          The five calculators stay free and work offline.{" "}
+          <strong>Codewire Pro</strong> is $6/mo or $45/yr when the job needs a
+          record you can leave behind.
+        </p>
+        <ul className="mt-3 space-y-2 text-sm leading-relaxed text-slate-300">
+          {PRO_BENEFITS.map((benefit) => (
+            <li key={benefit.id}>
+              <strong className="text-slate-100">{benefit.title}.</strong>{" "}
+              {benefit.text}
+            </li>
+          ))}
+        </ul>
+        <div className="mt-4">
+          <ProComparison />
+        </div>
+        <Link
+          to="/upgrade"
+          className="mt-4 inline-flex min-h-11 items-center rounded-xl bg-brand-dark px-4 font-semibold text-white active:brightness-110"
+        >
+          See Pro pricing
+        </Link>
+      </section>
 
       <div className="mt-8 border-t border-slate-800 pt-4 text-center text-xs leading-relaxed text-slate-400">
         <span className="text-slate-400">Guides: </span>

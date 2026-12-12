@@ -89,6 +89,21 @@ describe("Upgrade billing state", () => {
     expect(text).not.toContain("You won't be charged during the trial");
   });
 
+  it("compares Free and Pro without changing the checkout offer", () => {
+    const markup = renderUpgrade();
+    const text = visibleText(markup);
+
+    expect(text).toMatch(/PDF job report/i);
+    expect(text).toMatch(/2 on this device/);
+    expect(text).toMatch(/Unlimited/);
+    expect(text).toMatch(/This device only/);
+    expect(text).toMatch(/Print or save as PDF/);
+    expect(text).toMatch(/\$6/);
+    expect(text).toMatch(/\$45/);
+    expect(text).toMatch(/Continue to secure checkout/);
+    expect(markup).toContain('aria-pressed="true"');
+  });
+
   it("routes a past-due account to billing recovery instead of checkout", () => {
     mocks.subscription.status = "past_due";
 

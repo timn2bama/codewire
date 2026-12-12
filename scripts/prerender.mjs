@@ -185,11 +185,11 @@ const routeDetails = [
     path: "/upgrade",
     h1: "Codewire Pro",
     intro:
-      "The calculators are always free. Codewire Pro keeps your jobs backed up and synced across devices and unlocks the field workflow.",
+      "The calculators are always free and work offline. Codewire Pro is the job record: a printable PDF for an inspector or a customer, unlimited saved jobs, and those jobs on every device you sign in to.",
     how: [
-      "Cloud sync and backup of your jobs across all your devices.",
-      "Unlimited saved jobs (the free plan keeps two).",
-      "Export job reports to PDF.",
+      "Print or save a PDF job report: job name, address, and each calculation's inputs and result, marked NEC 2023.",
+      "Save unlimited jobs. The free plan keeps two jobs on the device.",
+      "Sign in on Pro and the same jobs sync to your other devices. A free account keeps its jobs on the device only.",
     ],
     detail:
       "Codewire Pro is $6.00/month or $45.00/year (about 38% off the monthly rate). Eligible first-time subscribers receive a 7-day trial. Stripe shows any amount due before confirmation. Cancel anytime.",
