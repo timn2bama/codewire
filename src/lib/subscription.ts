@@ -23,6 +23,8 @@ export interface Subscription {
   status: SubStatus;
   plan: string | null;
   currentPeriodEnd: string | null;
+  /** True when Stripe will end the subscription at currentPeriodEnd. */
+  cancelAtPeriodEnd: boolean;
   loading: boolean;
   /** True once the current account's entitlement request has settled. */
   ready: boolean;
@@ -37,6 +39,7 @@ interface SubscriptionRecord {
   status: SubStatus;
   plan: string | null;
   periodEnd: string | null;
+  cancelAtPeriodEnd: boolean;
   error: string | null;
 }
 
@@ -118,7 +121,7 @@ export function SubscriptionProvider({ children }: { children: ReactNode }) {
       try {
         const { data, error } = await supabase
           .from("profiles")
-          .select("status, plan, current_period_end")
+          .select("status, plan, current_period_end, cancel_at_period_end")
           .eq("id", userId)
           .single();
 
@@ -130,6 +133,7 @@ export function SubscriptionProvider({ children }: { children: ReactNode }) {
             status: "free",
             plan: null,
             periodEnd: null,
+            cancelAtPeriodEnd: false,
             error: getErrorMessage(error),
           });
           return;
@@ -144,6 +148,7 @@ export function SubscriptionProvider({ children }: { children: ReactNode }) {
             typeof data?.current_period_end === "string"
               ? data.current_period_end
               : null,
+          cancelAtPeriodEnd: data?.cancel_at_period_end === true,
           error: null,
         });
       } catch (error) {
@@ -154,6 +159,7 @@ export function SubscriptionProvider({ children }: { children: ReactNode }) {
           status: "free",
           plan: null,
           periodEnd: null,
+          cancelAtPeriodEnd: false,
           error: getErrorMessage(error),
         });
       }
@@ -202,12 +208,22 @@ export function SubscriptionProvider({ children }: { children: ReactNode }) {
       status,
       plan: current?.plan ?? null,
       currentPeriodEnd: current?.periodEnd ?? null,
+      cancelAtPeriodEnd: current?.cancelAtPeriodEnd ?? false,
       loading,
       ready: !loading,
       error,
       refresh,
     }),
-    [current?.periodEnd, current?.plan, error, isPro, loading, refresh, status],
+    [
+      current?.cancelAtPeriodEnd,
+      current?.periodEnd,
+      current?.plan,
+      error,
+      isPro,
+      loading,
+      refresh,
+      status,
+    ],
   );
 
   return createElement(SubscriptionContext.Provider, { value }, children);

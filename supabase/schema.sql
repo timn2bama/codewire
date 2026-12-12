@@ -8,6 +8,7 @@ create table if not exists public.profiles (
   plan text,                              -- 'monthly' | 'yearly' | null
   status text not null default 'free',    -- 'free' | 'trialing' | 'active' | 'canceled' | 'past_due'
   current_period_end timestamptz,
+  cancel_at_period_end boolean not null default false,
   updated_at timestamptz not null default now()
 );
 
@@ -436,6 +437,7 @@ create table if not exists private.stripe_entitlement_events (
   status text not null,
   plan text,
   current_period_end timestamptz,
+  cancel_at_period_end boolean not null default false,
   entitled boolean generated always as (
     status in ('active', 'trialing')
     and plan in ('monthly', 'yearly')
@@ -486,7 +488,8 @@ create or replace function public.apply_stripe_entitlement_event(
   p_subscription_id text,
   p_status text,
   p_plan text,
-  p_current_period_end timestamptz
+  p_current_period_end timestamptz,
+  p_cancel_at_period_end boolean
 )
 returns text
 language plpgsql
@@ -559,6 +562,12 @@ begin
       message = 'invalid subscription plan';
   end if;
 
+  if p_cancel_at_period_end is null then
+    raise exception using
+      errcode = '22023',
+      message = 'invalid cancellation flag';
+  end if;
+
   if p_status in ('active', 'trialing')
     and (p_plan is null or p_current_period_end is null) then
     raise exception using
@@ -589,7 +598,8 @@ begin
     stripe_subscription_id,
     status,
     plan,
-    current_period_end
+    current_period_end,
+    cancel_at_period_end
   ) values (
     p_event_id,
     v_profile_id,
@@ -599,7 +609,8 @@ begin
     p_subscription_id,
     p_status,
     p_plan,
-    p_current_period_end
+    p_current_period_end,
+    p_cancel_at_period_end
   )
   on conflict (event_id) do nothing
   returning event_id into v_inserted_event_id;
@@ -632,6 +643,7 @@ begin
       e.status,
       e.plan,
       e.current_period_end,
+      e.cancel_at_period_end,
       e.entitled
     from private.stripe_entitlement_events as e
     where e.profile_id = v_profile_id
@@ -645,7 +657,8 @@ begin
   select
     current.status,
     current.plan,
-    current.current_period_end
+    current.current_period_end,
+    current.cancel_at_period_end
   into v_snapshot
   from latest_per_subscription as current
   order by
@@ -672,6 +685,7 @@ begin
   set status = v_snapshot.status,
       plan = v_snapshot.plan,
       current_period_end = v_snapshot.current_period_end,
+      cancel_at_period_end = v_snapshot.cancel_at_period_end,
       updated_at = v_now
   where id = v_profile_id;
 
@@ -687,7 +701,8 @@ revoke all on function public.apply_stripe_entitlement_event(
   text,
   text,
   text,
-  timestamptz
+  timestamptz,
+  boolean
 ) from public, anon, authenticated, service_role;
 
 grant execute on function public.apply_stripe_entitlement_event(
@@ -698,8 +713,65 @@ grant execute on function public.apply_stripe_entitlement_event(
   text,
   text,
   text,
-  timestamptz
+  timestamptz,
+  boolean
 ) to service_role;
+
+create or replace function private.reject_profile_cancel_flag_write()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+declare
+  v_role text := current_user;
+  v_claims text := pg_catalog.current_setting('request.jwt.claims', true);
+  v_jwt_role text := nullif(
+    pg_catalog.current_setting('request.jwt.claim.role', true),
+    ''
+  );
+begin
+  -- PostgREST identifies the caller with the JWT role. A security-definer
+  -- update (the webhook) keeps current_user as the function owner, so the
+  -- JWT role is what distinguishes a user write from that path.
+  if v_role not in ('anon', 'authenticated') then
+    if v_jwt_role is null
+      and v_claims is not null
+      and pg_catalog.left(pg_catalog.btrim(v_claims), 1) = '{' then
+      v_jwt_role := nullif(v_claims::jsonb ->> 'role', '');
+    end if;
+    if v_jwt_role in ('anon', 'authenticated') then
+      v_role := v_jwt_role;
+    end if;
+  end if;
+
+  if tg_op = 'UPDATE'
+    and new.cancel_at_period_end is distinct from old.cancel_at_period_end
+    and v_role in ('anon', 'authenticated') then
+    raise exception using
+      errcode = '42501',
+      message = 'cancel_at_period_end is read-only';
+  end if;
+
+  if tg_op = 'INSERT'
+    and new.cancel_at_period_end
+    and v_role in ('anon', 'authenticated') then
+    raise exception using
+      errcode = '42501',
+      message = 'cancel_at_period_end is read-only';
+  end if;
+
+  return new;
+end;
+$$;
+
+revoke all on function private.reject_profile_cancel_flag_write()
+  from public, anon, authenticated;
+
+drop trigger if exists profiles_reject_cancel_flag_write on public.profiles;
+create trigger profiles_reject_cancel_flag_write
+  before insert or update on public.profiles
+  for each row
+  execute function private.reject_profile_cancel_flag_write();
 
 -- 6) CHECKOUT SINGLE-FLIGHT: reserve one immutable Stripe request per account.
 -- Serialize Stripe Checkout creation per Codewire account.

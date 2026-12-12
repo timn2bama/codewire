@@ -170,6 +170,26 @@ export function needsCheckoutConfirmation(
   );
 }
 
+/**
+ * Distinguish a subscription that will stop at the period boundary from one
+ * that will renew. A canceled or unpaid period uses "Ends" so Account does
+ * not claim a renewal Stripe will not make.
+ */
+export function formatSubscriptionPeriod({
+  currentPeriodEnd,
+  cancelAtPeriodEnd,
+  isPro,
+}: {
+  currentPeriodEnd: string;
+  cancelAtPeriodEnd: boolean;
+  isPro: boolean;
+}): string {
+  const date = new Date(currentPeriodEnd).toLocaleDateString();
+  if (cancelAtPeriodEnd) return `Cancels on ${date}`;
+  if (isPro) return `Renews on ${date}`;
+  return `Ends on ${date}`;
+}
+
 const DEFAULT_CONFIRMATION_DELAYS_MS = [0, 1_000, 2_000, 4_000, 8_000];
 
 /**
