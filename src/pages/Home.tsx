@@ -162,6 +162,26 @@ export default function Home() {
         <Link to="/codewire-vs-uglys" className="inline-flex min-h-6 items-center text-slate-400 hover:text-brand">
           vs Ugly's
         </Link>
+        {" · "}
+        <Link to="/voltage-drop-calculator" className="inline-flex min-h-6 items-center text-slate-400 hover:text-brand">
+          NEC voltage drop calculator
+        </Link>
+        {" · "}
+        <Link to="/conduit-fill-calculator" className="inline-flex min-h-6 items-center text-slate-400 hover:text-brand">
+          conduit fill calculator
+        </Link>
+        {" · "}
+        <Link to="/conduit-bending-calculator" className="inline-flex min-h-6 items-center text-slate-400 hover:text-brand">
+          conduit bending calculator
+        </Link>
+        {" · "}
+        <Link to="/box-fill-calculator" className="inline-flex min-h-6 items-center text-slate-400 hover:text-brand">
+          box fill calculator
+        </Link>
+        {" · "}
+        <Link to="/wire-ampacity-calculator" className="inline-flex min-h-6 items-center text-slate-400 hover:text-brand">
+          wire ampacity calculator
+        </Link>
       </div>
 
       <p className="mt-4 text-center text-xs text-slate-400">

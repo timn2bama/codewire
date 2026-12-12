@@ -17,6 +17,9 @@ const Upgrade = lazy(() => import("./pages/Upgrade"));
 const Terms = lazy(() => import("./pages/Terms"));
 const Privacy = lazy(() => import("./pages/Privacy"));
 const GuidePage = lazy(() => import("./pages/GuidePage"));
+const CalculatorLandingPage = lazy(
+  () => import("./pages/CalculatorLandingPage"),
+);
 const VoltageDropPage = lazy(
   () => import("./calculators/voltage-drop/VoltageDropPage"),
 );
@@ -118,6 +121,26 @@ export default function App() {
                 <Route
                   path="/conduit-bending-guide"
                   element={<GuidePage slug="bending" />}
+                />
+                <Route
+                  path="/voltage-drop-calculator"
+                  element={<CalculatorLandingPage slug="voltage-drop" />}
+                />
+                <Route
+                  path="/conduit-fill-calculator"
+                  element={<CalculatorLandingPage slug="conduit-fill" />}
+                />
+                <Route
+                  path="/conduit-bending-calculator"
+                  element={<CalculatorLandingPage slug="bending" />}
+                />
+                <Route
+                  path="/box-fill-calculator"
+                  element={<CalculatorLandingPage slug="box-fill" />}
+                />
+                <Route
+                  path="/wire-ampacity-calculator"
+                  element={<CalculatorLandingPage slug="ampacity" />}
                 />
                 <Route path="/voltage-drop" element={<VoltageDropPage />} />
                 <Route path="/conduit-fill" element={<ConduitFillPage />} />

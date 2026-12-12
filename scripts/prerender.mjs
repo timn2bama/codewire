@@ -15,6 +15,7 @@ import {
   escapeHtmlAttribute as escAttr,
   escapeHtmlText as esc,
 } from "./htmlEscape.mjs";
+import { faqPageJsonLd } from "./faqJsonLd.mjs";
 
 const dist = join(process.cwd(), "dist");
 const SITE = "https://codewire.tools";
@@ -372,6 +373,78 @@ for (const g of guides) {
     body: guideBody(g),
   });
   writeFileSync(join(dist, g.path.replace(/^\//, "") + ".html"), html);
+  count++;
+}
+
+// --- Calculator landing pages (src/content/calculatorLandings.json) --------
+// Companion pages for search. Each canonical is its own URL. The interactive
+// calculator keeps the shorter route and its own canonical.
+const landings = JSON.parse(
+  readFileSync(
+    join(process.cwd(), "src", "content", "calculatorLandings.json"),
+    "utf8",
+  ),
+);
+
+function landingBody(page) {
+  const how = page.how.map((step) => `<li>${esc(step)}</li>`).join("");
+  const faq = page.faq
+    .map((item) => `<div><h3>${esc(item.q)}</h3><p>${esc(item.a)}</p></div>`)
+    .join("");
+  const others = landings
+    .filter((entry) => entry.path !== page.path)
+    .map(
+      (entry) =>
+        `<li><a href="${escAttr(entry.path)}">${esc(entry.h1)}</a></li>`,
+    )
+    .join("");
+  return `
+      <main class="crawl-fallback">
+        <h1>${esc(page.h1)}</h1>
+        <p>${esc(page.intro)}</p>
+        <p><a href="${escAttr(page.calcPath)}">${esc(page.calcLabel)}</a></p>
+        <h2>How to use it</h2>
+        <ol>${how}</ol>
+        <p>${esc(page.detail)}</p>
+        <h2>Questions</h2>
+        ${faq}
+        <h2>Other calculators</h2>
+        <ul>
+          ${others}
+          <li><a href="/upgrade">Codewire Pro pricing</a></li>
+          <li><a href="${escAttr(page.guidePath)}">${esc(page.guideLabel)}</a></li>
+        </ul>
+        <p><a href="/">All Codewire calculators</a> · Verify against the NEC edition adopted by your AHJ.</p>
+      </main>`;
+}
+
+function landingLd(page) {
+  return JSON.stringify([
+    {
+      "@context": "https://schema.org",
+      "@type": "WebPage",
+      name: page.h1,
+      url: SITE + page.path,
+      description: page.description,
+    },
+    JSON.parse(faqPageJsonLd(page.faq)),
+  ]);
+}
+
+for (const page of landings) {
+  const metadata = metadataByPath.get(page.path);
+  if (!metadata) throw new Error(`Missing route metadata for ${page.path}`);
+  if (metadata.title !== page.title || metadata.description !== page.description) {
+    throw new Error(`Landing metadata drift for ${page.path}`);
+  }
+  const html = renderPage({
+    title: metadata.title,
+    desc: metadata.description,
+    path: page.path,
+    ldStr: landingLd(page),
+    body: landingBody(page),
+  });
+  writeFileSync(join(dist, page.path.replace(/^\//, "") + ".html"), html);
   count++;
 }
 
