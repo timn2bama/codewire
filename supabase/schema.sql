@@ -723,7 +723,7 @@ language plpgsql
 set search_path = ''
 as $$
 declare
-  v_role text := pg_catalog.current_user;
+  v_role text := current_user;
   v_claims text := pg_catalog.current_setting('request.jwt.claims', true);
   v_jwt_role text := nullif(
     pg_catalog.current_setting('request.jwt.claim.role', true),
