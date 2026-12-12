@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { Briefcase, HelpCircle, Search, UserCircle, Zap } from "lucide-react";
 import { CALCULATORS } from "../calculators/registry";
+import { PhonePreview } from "../components/PhonePreview";
 import { ProComparison } from "../components/ProComparison";
 import { PRO_BENEFITS } from "../lib/proPitch";
 
@@ -136,6 +137,8 @@ export default function Home() {
           See Pro pricing
         </Link>
       </section>
+
+      <PhonePreview />
 
       <div className="mt-8 border-t border-slate-800 pt-4 text-center text-xs leading-relaxed text-slate-400">
         <span className="text-slate-400">Guides: </span>
