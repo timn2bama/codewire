@@ -722,10 +722,31 @@ returns trigger
 language plpgsql
 set search_path = ''
 as $$
+declare
+  v_role text := pg_catalog.current_user;
+  v_claims text := pg_catalog.current_setting('request.jwt.claims', true);
+  v_jwt_role text := nullif(
+    pg_catalog.current_setting('request.jwt.claim.role', true),
+    ''
+  );
 begin
+  -- PostgREST identifies the caller with the JWT role. A security-definer
+  -- update (the webhook) keeps current_user as the function owner, so the
+  -- JWT role is what distinguishes a user write from that path.
+  if v_role not in ('anon', 'authenticated') then
+    if v_jwt_role is null
+      and v_claims is not null
+      and pg_catalog.left(pg_catalog.btrim(v_claims), 1) = '{' then
+      v_jwt_role := nullif(v_claims::jsonb ->> 'role', '');
+    end if;
+    if v_jwt_role in ('anon', 'authenticated') then
+      v_role := v_jwt_role;
+    end if;
+  end if;
+
   if tg_op = 'UPDATE'
     and new.cancel_at_period_end is distinct from old.cancel_at_period_end
-    and current_user in ('anon', 'authenticated') then
+    and v_role in ('anon', 'authenticated') then
     raise exception using
       errcode = '42501',
       message = 'cancel_at_period_end is read-only';
@@ -733,7 +754,7 @@ begin
 
   if tg_op = 'INSERT'
     and new.cancel_at_period_end
-    and current_user in ('anon', 'authenticated') then
+    and v_role in ('anon', 'authenticated') then
     raise exception using
       errcode = '42501',
       message = 'cancel_at_period_end is read-only';
