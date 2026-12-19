@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 test("invalid voltage-drop inputs suppress results, sizing, and saving", async ({
   page,
 }) => {
-  await page.goto("/voltage-drop");
+  await page.goto("/voltage-drop-calculator");
 
   const current = page.getByLabel("Load current");
   const voltage = page.getByLabel("Voltage");
@@ -37,7 +37,7 @@ test("invalid voltage-drop inputs suppress results, sizing, and saving", async (
 test("withholds the result when the drop exceeds the source voltage", async ({
   page,
 }) => {
-  await page.goto("/voltage-drop");
+  await page.goto("/voltage-drop-calculator");
 
   const current = page.getByLabel("Load current");
   await current.fill("20000");

@@ -8,11 +8,11 @@ test.beforeEach(async ({ context, page }) => {
 
 test("discovers and opens every field calculator", async ({ page }) => {
   const calculators = [
-    ["Voltage Drop", "/voltage-drop"],
-    ["Conduit Fill", "/conduit-fill"],
-    ["Wire Ampacity", "/ampacity"],
-    ["Box Fill", "/box-fill"],
-    ["Conduit Bending", "/conduit-bending"],
+    ["Voltage Drop", "/voltage-drop-calculator"],
+    ["Conduit Fill", "/conduit-fill-calculator"],
+    ["Wire Ampacity", "/wire-ampacity-calculator"],
+    ["Box Fill", "/box-fill-calculator"],
+    ["Conduit Bending", "/conduit-bending-calculator"],
   ] as const;
 
   for (const [name, path] of calculators) {
@@ -24,7 +24,7 @@ test("discovers and opens every field calculator", async ({ page }) => {
 });
 
 test("preserves calculator input across a reload", async ({ page }) => {
-  await page.goto("/ampacity");
+  await page.goto("/wire-ampacity-calculator");
 
   const load = page.getByLabel("Load (optional)");
   await load.fill("40");
@@ -38,7 +38,7 @@ test("preserves calculator input across a reload", async ({ page }) => {
 test("saves a calculation into a job and restores it from Saved Jobs", async ({
   page,
 }) => {
-  await page.goto("/ampacity");
+  await page.goto("/wire-ampacity-calculator");
   await page.getByRole("button", { name: "Save", exact: true }).click();
 
   await expect(

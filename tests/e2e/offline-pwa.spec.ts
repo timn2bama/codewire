@@ -20,7 +20,7 @@ test("opens and calculates from the installed PWA while offline", async ({
 
   await context.setOffline(true);
   try {
-    await page.goto("/ampacity", { waitUntil: "domcontentloaded" });
+    await page.goto("/wire-ampacity-calculator", { waitUntil: "domcontentloaded" });
     await expect(
       page.getByRole("heading", { level: 1, name: "Wire Ampacity" }),
     ).toBeVisible();

@@ -2,6 +2,7 @@ import { CalculatorShell } from "../../components/CalculatorShell";
 import { ResultCard } from "../../components/ResultCard";
 import { NumberField, SelectField, Segmented } from "../../components/fields";
 import { listedValue, usePersistentState } from "../../lib/usePersistentState";
+import { calculatorPath } from "../../lib/calculatorRoutes";
 import { useLoadSavedState } from "../../lib/useLoadSavedState";
 import {
   calcFourPointSaddle,
@@ -276,7 +277,7 @@ export default function ConduitBendingPage() {
           ? undefined
           : {
               calculatorId: "conduit-bending",
-              path: "/conduit-bending",
+              path: calculatorPath("conduit-bending"),
               defaultTitle: "Conduit Bend",
               summary: saveSummary,
               result: saveResult,

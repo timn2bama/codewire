@@ -27,11 +27,11 @@ const ROUTES = [
 ];
 
 const CALCULATORS = [
-  "/voltage-drop",
-  "/conduit-fill",
-  "/ampacity",
-  "/box-fill",
-  "/conduit-bending",
+  "/voltage-drop-calculator",
+  "/conduit-fill-calculator",
+  "/wire-ampacity-calculator",
+  "/box-fill-calculator",
+  "/conduit-bending-calculator",
 ] as const;
 
 // 24 px is the WCAG 2.2 "Target Size (Minimum)" guidance and the floor the

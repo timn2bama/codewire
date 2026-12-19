@@ -19,8 +19,6 @@ interface Landing {
   intro: string;
   how: string[];
   detail: string;
-  calcPath: string;
-  calcLabel: string;
   guidePath: string;
   guideLabel: string;
   faq: LandingFaq[];
@@ -31,31 +29,26 @@ const pages = landings as Landing[];
 const EXPECTED = [
   {
     path: "/voltage-drop-calculator",
-    calcPath: "/voltage-drop",
     phrase: /voltage drop calculator/i,
     citations: ["210.19", "215.2", "Chapter 9, Table 8", "Table 9"],
   },
   {
     path: "/conduit-fill-calculator",
-    calcPath: "/conduit-fill",
     phrase: /conduit fill calculator/i,
     citations: ["Table 1", "Table 4", "Table 5"],
   },
   {
     path: "/conduit-bending-calculator",
-    calcPath: "/conduit-bending",
     phrase: /conduit bending calculator/i,
     citations: ["multiplier", "shrink"],
   },
   {
     path: "/box-fill-calculator",
-    calcPath: "/box-fill",
     phrase: /box fill calculator/i,
     citations: ["314.16"],
   },
   {
     path: "/wire-ampacity-calculator",
-    calcPath: "/ampacity",
     phrase: /wire ampacity calculator/i,
     citations: ["310.16", "310.15", "110.14(C)", "240.4(D)"],
   },
@@ -66,12 +59,10 @@ function pageText(page: Landing): string {
 }
 
 describe("calculator landing pages", () => {
-  it("publishes one companion page per calculator, with its own canonical path", () => {
+  it("publishes the how-to on the canonical calculator URL", () => {
     expect(pages.map((page) => page.path)).toEqual(EXPECTED.map((entry) => entry.path));
-    for (const expected of EXPECTED) {
-      const page = pages.find((entry) => entry.path === expected.path);
-      expect(page?.calcPath).toBe(expected.calcPath);
-      expect(page?.path).not.toBe(page?.calcPath);
+    for (const page of pages) {
+      expect(page).not.toHaveProperty("calcPath");
     }
   });
 
@@ -159,11 +150,13 @@ describe("calculator landing pages", () => {
 
   it("links the five pages to each other and to pricing in the prerender body", () => {
     const prerender = readFileSync(resolve(process.cwd(), "scripts/prerender.mjs"), "utf8");
+    const routeHtml = readFileSync(resolve(process.cwd(), "scripts/routeHtml.mjs"), "utf8");
 
     expect(prerender).toContain("calculatorLandings.json");
-    expect(prerender).toContain('href="/upgrade"');
-    expect(prerender).toContain("faqPageJsonLd");
-    expect(prerender).toContain('property="og:title"');
-    expect(prerender).toContain('property="og:description"');
+    expect(prerender).toContain("landingJsonLd");
+    expect(routeHtml).toContain('href="/upgrade"');
+    expect(routeHtml).toContain("faqPageJsonLd");
+    expect(routeHtml).toContain('property="og:title"');
+    expect(routeHtml).toContain('property="og:description"');
   });
 });

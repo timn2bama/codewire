@@ -1,5 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 import { Activity, Cable, Box, Spline, Gauge } from "lucide-react";
+import { calculatorPath } from "../lib/calculatorRoutes";
 
 export interface CalculatorMeta {
   id: string;
@@ -17,7 +18,7 @@ export const CALCULATORS: CalculatorMeta[] = [
   {
     id: "voltage-drop",
     title: "Voltage Drop",
-    path: "/voltage-drop",
+    path: calculatorPath("voltage-drop"),
     blurb: "% drop and wire size for a run length",
     code: "210.19 / Ch.9",
     icon: Activity,
@@ -26,7 +27,7 @@ export const CALCULATORS: CalculatorMeta[] = [
   {
     id: "conduit-fill",
     title: "Conduit Fill",
-    path: "/conduit-fill",
+    path: calculatorPath("conduit-fill"),
     blurb: "Will the wires fit the pipe?",
     code: "Ch.9 Tbl 1, 4, 5",
     icon: Cable,
@@ -35,7 +36,7 @@ export const CALCULATORS: CalculatorMeta[] = [
   {
     id: "ampacity",
     title: "Wire Ampacity",
-    path: "/ampacity",
+    path: calculatorPath("ampacity"),
     blurb: "Derated ampacity & minimum wire size",
     code: "310.16 / 310.15",
     icon: Gauge,
@@ -44,7 +45,7 @@ export const CALCULATORS: CalculatorMeta[] = [
   {
     id: "box-fill",
     title: "Box Fill",
-    path: "/box-fill",
+    path: calculatorPath("box-fill"),
     blurb: "Cubic inches required vs box volume",
     code: "314.16",
     icon: Box,
@@ -53,7 +54,7 @@ export const CALCULATORS: CalculatorMeta[] = [
   {
     id: "conduit-bending",
     title: "Conduit Bending",
-    path: "/conduit-bending",
+    path: calculatorPath("conduit-bending"),
     blurb: "Offsets, saddles & 90° stub-ups",
     code: "Geometry",
     icon: Spline,

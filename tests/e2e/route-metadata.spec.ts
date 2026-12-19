@@ -59,11 +59,12 @@ test("keeps route metadata synchronized through client and offline PWA navigatio
 }) => {
   await page.goto("/");
   await page.getByRole("link", { name: /^Voltage Drop/ }).click();
+  await expect(page).toHaveURL(/\/voltage-drop-calculator$/);
   await expectMetadata(page, {
-    title: "Voltage Drop Calculator (NEC) — Codewire",
+    title: "Voltage Drop Calculator NEC — Codewire",
     description:
-      "Free NEC voltage drop calculator for electricians. Enter wire size, load current, one-way length and voltage to get percent drop, voltage at the load, and the minimum wire size to stay within 3% / 5%.",
-    canonical: "https://codewire.tools/voltage-drop",
+      "Voltage drop calculator for the NEC. Check percent drop with the circular-mil method and Chapter 9 Table 8, against the 3% and 5% informational notes to 210.19 and 215.2.",
+    canonical: "https://codewire.tools/voltage-drop-calculator",
   });
 
   await page.evaluate(async () => {
@@ -76,12 +77,13 @@ test("keeps route metadata synchronized through client and offline PWA navigatio
 
   await context.setOffline(true);
   try {
-    await page.goto("/ampacity", { waitUntil: "domcontentloaded" });
+    await page.goto("/ampacity?load=offline-job", { waitUntil: "domcontentloaded" });
+    await expect(page).toHaveURL(/\/wire-ampacity-calculator\?load=offline-job$/);
     await expectMetadata(page, {
-      title: "Wire Ampacity Calculator with Derating (NEC 310.16) — Codewire",
+      title: "Wire Ampacity Calculator — NEC 310.16 — Codewire",
       description:
-        "Free NEC wire ampacity calculator. Get allowable ampacity for copper or aluminum with ambient-temperature and conductor-bundling derating and termination limits, or reverse-solve the minimum wire size for a load.",
-      canonical: "https://codewire.tools/ampacity",
+        "Wire ampacity calculator for NEC Table 310.16 with 310.15 temperature and bundling adjustments, 110.14(C) termination limits, and 240.4(D) small-conductor caps.",
+      canonical: "https://codewire.tools/wire-ampacity-calculator",
     });
   } finally {
     await context.setOffline(false);

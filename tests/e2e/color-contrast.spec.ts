@@ -26,11 +26,6 @@ const ROUTES = [
   "/wire-size-chart",
   "/box-fill-guide",
   "/conduit-bending-guide",
-  "/voltage-drop",
-  "/conduit-fill",
-  "/ampacity",
-  "/box-fill",
-  "/conduit-bending",
   "/voltage-drop-calculator",
   "/conduit-fill-calculator",
   "/conduit-bending-calculator",
@@ -167,7 +162,7 @@ test("job detail and the printable report also meet WCAG AA contrast", async ({
   await stubCloud(page, PRO_PROFILE);
   await signInViaForm(page);
 
-  await page.goto("/ampacity");
+  await page.goto("/wire-ampacity-calculator");
   await page.getByRole("button", { name: "Save", exact: true }).click();
   await page.getByLabel("Job / project name *").fill("Contrast Probe Job");
   await page.getByRole("button", { name: "Save to job" }).click();

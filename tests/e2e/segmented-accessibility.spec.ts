@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 test("segmented controls expose selection and support native keyboard activation", async ({
   page,
 }) => {
-  await page.goto("/voltage-drop");
+  await page.goto("/voltage-drop-calculator");
 
   const conductor = page.getByRole("group", { name: "Conductor" });
   const copper = conductor.getByRole("button", { name: "Copper" });
@@ -17,7 +17,7 @@ test("segmented controls expose selection and support native keyboard activation
   await expect(aluminum).toHaveAttribute("aria-pressed", "true");
   await expect(copper).toHaveAttribute("aria-pressed", "false");
 
-  await page.goto("/conduit-bending");
+  await page.goto("/conduit-bending-calculator");
 
   const bendType = page.getByRole("group", { name: "Bend type" });
   const offset = bendType.getByRole("button", { name: "Offset" });

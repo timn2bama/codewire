@@ -35,7 +35,7 @@ const MODES = [
 test("invalid conduit-bending dimensions suppress the result and saving", async ({
   page,
 }) => {
-  await page.goto("/conduit-bending");
+  await page.goto("/conduit-bending-calculator");
   const save = page.getByRole("button", { name: "Save", exact: true });
 
   for (const mode of MODES) {
@@ -62,7 +62,7 @@ test("invalid conduit-bending dimensions suppress the result and saving", async 
 test("a 90° stub shorter than the take-up cannot produce a mark", async ({
   page,
 }) => {
-  await page.goto("/conduit-bending");
+  await page.goto("/conduit-bending-calculator");
   await page.getByRole("button", { name: "90°", exact: true }).click();
 
   const stub = page.getByLabel("Desired stub height");

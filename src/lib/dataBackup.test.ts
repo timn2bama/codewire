@@ -227,6 +227,19 @@ describe("Codewire data backups", () => {
     expect(parseBackup(JSON.stringify(backup), 500)).toEqual(backup);
   });
 
+  it("accepts a saved calculation stored on the canonical calculator URL", () => {
+    const backup = parseBackup(
+      JSON.stringify({
+        ...validBackup,
+        savedCalcs: [
+          { ...validBackup.savedCalcs[0], path: "/voltage-drop-calculator" },
+        ],
+      }),
+    );
+
+    expect(backup.savedCalcs[0]?.path).toBe("/voltage-drop-calculator");
+  });
+
   it.each([
     ["malformed JSON", "{"],
     ["unknown version", JSON.stringify({ ...validBackup, version: 2 })],
@@ -267,6 +280,15 @@ describe("Codewire data backups", () => {
       JSON.stringify({
         ...validBackup,
         savedCalcs: [{ ...validBackup.savedCalcs[0], path: "/ampacity" }],
+      }),
+    ],
+    [
+      "canonical path for a different calculator",
+      JSON.stringify({
+        ...validBackup,
+        savedCalcs: [
+          { ...validBackup.savedCalcs[0], path: "/wire-ampacity-calculator" },
+        ],
       }),
     ],
     [

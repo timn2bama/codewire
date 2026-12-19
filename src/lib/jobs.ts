@@ -42,7 +42,7 @@ export interface SavedCalc {
   id: string;
   jobId: string;
   calculatorId: string;
-  /** Calculator route, e.g. "/voltage-drop", for re-opening. */
+  /** Calculator route, e.g. "/voltage-drop-calculator", for re-opening. */
   path: string;
   /** User-facing label, e.g. "Kitchen circuit". */
   title: string;

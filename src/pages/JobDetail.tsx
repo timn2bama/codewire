@@ -12,6 +12,7 @@ import {
   Lock,
 } from "lucide-react";
 import { EditJobSheet } from "../components/EditJobSheet";
+import { canonicalCalculatorPath } from "../lib/calculatorRoutes";
 import { useSubscription } from "../lib/subscription";
 import {
   deleteCalc,
@@ -154,7 +155,11 @@ export default function JobDetail() {
                 </button>
               </div>
               <button
-                onClick={() => navigate(c.path, { state: { loadCalc: c.state } })}
+                onClick={() =>
+                  navigate(canonicalCalculatorPath(c.path), {
+                    state: { loadCalc: c.state },
+                  })
+                }
                 className="mt-3 flex items-center gap-1.5 rounded-lg bg-slate-800 px-3 py-2 text-sm font-semibold text-slate-100 active:bg-slate-700"
               >
                 <ExternalLink size={16} /> Open in calculator

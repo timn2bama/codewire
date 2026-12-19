@@ -1,5 +1,6 @@
 import { lazy, Suspense } from "react";
-import { Route, Routes, useLocation } from "react-router-dom";
+import { Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { CALCULATOR_ROUTES } from "./lib/calculatorRoutes";
 import Home from "./pages/Home";
 import { CloudSyncManager } from "./components/CloudSyncManager";
 import { RouteMetadata } from "./components/RouteMetadata";
@@ -46,6 +47,25 @@ const E2E_PROBE = import.meta.env.VITE_E2E === "1";
 function ErrorProbe(): never {
   throw new Error(
     "E2E render probe: intentional failure to exercise the route error boundary",
+  );
+}
+
+/**
+ * Client fallback for a legacy calculator URL.
+ *
+ * Production answers these paths with HTTP 301 before HTML is served. This
+ * redirect covers in-app navigation and the offline PWA, where that response
+ * never happens. Search, hash, and router state (saved-job `loadCalc`) stay
+ * on the canonical URL.
+ */
+function LegacyCalculatorRedirect({ to }: { to: string }) {
+  const location = useLocation();
+  return (
+    <Navigate
+      to={{ pathname: to, search: location.search, hash: location.hash }}
+      replace
+      state={location.state}
+    />
   );
 }
 
@@ -124,29 +144,56 @@ export default function App() {
                 />
                 <Route
                   path="/voltage-drop-calculator"
-                  element={<CalculatorLandingPage slug="voltage-drop" />}
+                  element={
+                    <>
+                      <VoltageDropPage />
+                      <CalculatorLandingPage slug="voltage-drop" />
+                    </>
+                  }
                 />
                 <Route
                   path="/conduit-fill-calculator"
-                  element={<CalculatorLandingPage slug="conduit-fill" />}
+                  element={
+                    <>
+                      <ConduitFillPage />
+                      <CalculatorLandingPage slug="conduit-fill" />
+                    </>
+                  }
                 />
                 <Route
                   path="/conduit-bending-calculator"
-                  element={<CalculatorLandingPage slug="bending" />}
+                  element={
+                    <>
+                      <ConduitBendingPage />
+                      <CalculatorLandingPage slug="bending" />
+                    </>
+                  }
                 />
                 <Route
                   path="/box-fill-calculator"
-                  element={<CalculatorLandingPage slug="box-fill" />}
+                  element={
+                    <>
+                      <BoxFillPage />
+                      <CalculatorLandingPage slug="box-fill" />
+                    </>
+                  }
                 />
                 <Route
                   path="/wire-ampacity-calculator"
-                  element={<CalculatorLandingPage slug="ampacity" />}
+                  element={
+                    <>
+                      <AmpacityPage />
+                      <CalculatorLandingPage slug="ampacity" />
+                    </>
+                  }
                 />
-                <Route path="/voltage-drop" element={<VoltageDropPage />} />
-                <Route path="/conduit-fill" element={<ConduitFillPage />} />
-                <Route path="/ampacity" element={<AmpacityPage />} />
-                <Route path="/box-fill" element={<BoxFillPage />} />
-                <Route path="/conduit-bending" element={<ConduitBendingPage />} />
+                {CALCULATOR_ROUTES.map((route) => (
+                  <Route
+                    key={route.legacyPath}
+                    path={route.legacyPath}
+                    element={<LegacyCalculatorRedirect to={route.path} />}
+                  />
+                ))}
                 {E2E_PROBE && (
                   <Route path="/__error-probe" element={<ErrorProbe />} />
                 )}
