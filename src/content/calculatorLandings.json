@@ -13,8 +13,6 @@
       "If the drop is over 3%, use the size suggestion for the smallest conductor in the list that comes back within 3%."
     ],
     "detail": "The calculator uses the circular-mil method: single-phase voltage drop = (2 × K × I × L) ÷ (CM × sets), and three-phase uses √3 instead of 2. K is 12.9 for copper and 21.2 for aluminum. CM is the circular-mil area from NEC Chapter 9, Table 8. The informational notes to 210.19 and 215.2 recommend keeping branch-circuit drop at or below 3% and total drop (feeder plus branch) at or below 5%. Those notes are recommendations, not a mandatory rule. This calculator does not apply the AC resistance and reactance in Chapter 9, Table 9.",
-    "calcPath": "/voltage-drop",
-    "calcLabel": "Open the voltage drop calculator",
     "guidePath": "/voltage-drop-guide",
     "guideLabel": "Longer voltage drop guide",
     "faq": [
@@ -54,8 +52,6 @@
       "Use the size suggestion when you want the smallest conduit whose allowable area holds the conductors."
     ],
     "detail": "Fill compares the total conductor area from NEC Chapter 9, Table 5, with the conduit's interior area from Table 4. Table 1 allows 53% for one conductor, 31% for two, and 40% for three or more. The calculator includes EMT, IMC, rigid metal (RMC), PVC Schedule 40, PVC Schedule 80, flexible metal (FMC), and liquidtight flexible metal (LFMC), with THHN/THWN-2 and XHHW/XHHW-2 areas from Table 5.",
-    "calcPath": "/conduit-fill",
-    "calcLabel": "Open the conduit fill calculator",
     "guidePath": "/conduit-fill-guide",
     "guideLabel": "Longer conduit fill guide",
     "faq": [
@@ -95,8 +91,6 @@
       "For a stub-up, enter the stub height and the EMT trade size. The mark is that height minus the take-up for the size."
     ],
     "detail": "Distance between the bends of an offset is the rise times 1 ÷ sin(angle). Shrink is the rise times tan(angle ÷ 2). The calculator uses those exact values for 10°, 22.5°, 30°, 45°, and 60°. A 30° offset multiplier is exactly 2. A three-point saddle uses a 45° center bend and two 22.5° outer bends: each outer mark is 2.5 times the obstruction depth from the center, and shrink is 0.1875 times the depth. A four-point saddle is two offsets back to back, so the shrink is counted twice. A 90° stub mark is the desired height minus the EMT take-up stored for that trade size: 1/2 in. is 5, 3/4 in. is 6, 1 in. is 8, 1-1/4 in. is 11, 1-1/2 in. is 14, and 2 in. is 16. There is no NEC table for these multipliers. Confirm the bender's own deduct when it differs.",
-    "calcPath": "/conduit-bending",
-    "calcLabel": "Open the conduit bending calculator",
     "guidePath": "/conduit-bending-guide",
     "guideLabel": "Longer conduit bending guide",
     "faq": [
@@ -136,8 +130,6 @@
       "Read the required volume against the box volume. It passes only when the required volume fits."
     ],
     "detail": "NEC 314.16 totals volume allowances from Table 314.16(B). Each conductor counts once at its own size. Each device yoke counts as two allowances of the largest conductor. All internal clamps together count as one allowance; 314.16(B)(2) bases that allowance on the largest conductor contained in the box, so an equipment ground can set the clamp size. All equipment grounding conductors together count as one allowance of the largest ground, per 314.16(B)(5). The allowances in the calculator run from 18 AWG (1.50 in³) through 6 AWG (5.00 in³), including 2.00 for 14 AWG, 2.25 for 12 AWG, 2.50 for 10 AWG, and 3.00 for 8 AWG.",
-    "calcPath": "/box-fill",
-    "calcLabel": "Open the box fill calculator",
     "guidePath": "/box-fill-guide",
     "guideLabel": "Longer box fill guide",
     "faq": [
@@ -177,8 +169,6 @@
       "Read the derated ampacity. If you enter a load, the calculator also suggests the smallest size that can carry it, including the 240.4(D) overcurrent cap."
     ],
     "detail": "Start with the base ampacity in NEC Table 310.16. Multiply by the ambient correction in Table 310.15(B)(1), which is based on 30 °C, and by the bundling adjustment in Table 310.15(C)(1) when more than three current-carrying conductors share the raceway: 80% for 4–6, 70% for 7–9, 50% for 10–20, 45% for 21–30, 40% for 31–40, and 35% for 41 or more. Then limit the result to the termination temperature column under 110.14(C). If that column does not list the size, 110.14(C) gives it no usable ampacity, and the calculator does not substitute the 90 °C figure. NEC 240.4(D)(1) through (D)(7) cap the overcurrent device for small conductors, including the separate aluminum and copper-clad aluminum ratings. Those caps do not change with the 310.15 factors. Tap conductors and motor circuits under 240.4(E) and (G) can allow a smaller size.",
-    "calcPath": "/ampacity",
-    "calcLabel": "Open the wire ampacity calculator",
     "guidePath": "/wire-size-chart",
     "guideLabel": "Wire size chart by amperage",
     "faq": [

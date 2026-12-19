@@ -5,6 +5,7 @@ import {
   type Job,
   type SavedCalc,
 } from "./jobs";
+import { isKnownCalculatorPath } from "./calculatorRoutes";
 import { canonicalSerialize, recoveredRecord } from "./recoveryIds";
 import { OFFSET_ANGLES, TAKE_UP } from "./calc/conduitBending";
 import {
@@ -113,14 +114,6 @@ function parseJob(value: unknown, index: number): Job {
   };
 }
 
-const CALCULATOR_PATHS: Record<string, string> = {
-  "voltage-drop": "/voltage-drop",
-  "conduit-fill": "/conduit-fill",
-  ampacity: "/ampacity",
-  "box-fill": "/box-fill",
-  "conduit-bending": "/conduit-bending",
-};
-
 function choice<T extends string | number>(
   value: unknown,
   choices: readonly T[],
@@ -152,8 +145,9 @@ export function parseCalculatorState(
   value: unknown,
   field: string,
 ): unknown {
-  const expectedPath = CALCULATOR_PATHS[calculatorId];
-  if (!expectedPath || path !== expectedPath) invalid(`${field} calculator path`);
+  if (!isKnownCalculatorPath(calculatorId, path)) {
+    invalid(`${field} calculator path`);
+  }
   const state = stateRecord(value, field);
 
   if (calculatorId === "voltage-drop") {

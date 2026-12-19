@@ -11,11 +11,6 @@ const ROUTES = [
   "/terms",
   "/privacy",
   "/wire-size-chart",
-  "/voltage-drop",
-  "/ampacity",
-  "/conduit-fill",
-  "/box-fill",
-  "/conduit-bending",
   "/voltage-drop-calculator",
   "/conduit-fill-calculator",
   "/conduit-bending-calculator",
@@ -46,7 +41,7 @@ test("every route exposes exactly one main landmark", async ({ page }) => {
 // calculator text (WCAG 1.4.4). The prerendered HTML keeps the same tag on
 // every route, so it is asserted on a marketing page and a calculator.
 test("viewport tag lets a phone user pinch to zoom", async ({ page }) => {
-  for (const route of ["/", "/ampacity"] as const) {
+  for (const route of ["/", "/wire-ampacity-calculator"] as const) {
     await page.goto(route);
     const content = await page
       .locator('meta[name="viewport"]')

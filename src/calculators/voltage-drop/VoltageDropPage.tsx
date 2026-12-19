@@ -7,6 +7,7 @@ import {
   Segmented,
 } from "../../components/fields";
 import { usePersistentState } from "../../lib/usePersistentState";
+import { calculatorPath } from "../../lib/calculatorRoutes";
 import { useLoadSavedState } from "../../lib/useLoadSavedState";
 import { sizeLabel, WIRE_SIZES } from "../../lib/nec/types";
 import type { Material, WireSize } from "../../lib/nec/types";
@@ -86,7 +87,7 @@ export default function VoltageDropPage() {
       subtitle="Circular-mil method · 3% branch / 5% total"
       saveData={r && !dropsExceedSource ? {
         calculatorId: "voltage-drop",
-        path: "/voltage-drop",
+        path: calculatorPath("voltage-drop"),
         defaultTitle: "Voltage Drop",
         summary: `${s.phase === "single" ? "1Ø" : "3Ø"} ${s.material.toUpperCase()} ${sizeLabel(
           s.size,

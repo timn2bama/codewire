@@ -91,7 +91,7 @@ try {
     user_id: proUser.id,
     job_id: runId,
     calculator_id: "voltage-drop",
-    path: "/voltage-drop",
+    path: "/voltage-drop-calculator",
     title: "Staging smoke test",
     summary: "Disposable isolated staging data",
     result: "3.91%",

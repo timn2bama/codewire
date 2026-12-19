@@ -3,12 +3,14 @@
   "framework": "vite",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
+  "redirects": [
+    { "source": "/voltage-drop", "destination": "/voltage-drop-calculator", "statusCode": 301 },
+    { "source": "/conduit-fill", "destination": "/conduit-fill-calculator", "statusCode": 301 },
+    { "source": "/conduit-bending", "destination": "/conduit-bending-calculator", "statusCode": 301 },
+    { "source": "/box-fill", "destination": "/box-fill-calculator", "statusCode": 301 },
+    { "source": "/ampacity", "destination": "/wire-ampacity-calculator", "statusCode": 301 }
+  ],
   "rewrites": [
-    { "source": "/voltage-drop", "destination": "/voltage-drop.html" },
-    { "source": "/conduit-fill", "destination": "/conduit-fill.html" },
-    { "source": "/ampacity", "destination": "/ampacity.html" },
-    { "source": "/box-fill", "destination": "/box-fill.html" },
-    { "source": "/conduit-bending", "destination": "/conduit-bending.html" },
     { "source": "/voltage-drop-calculator", "destination": "/voltage-drop-calculator.html" },
     { "source": "/conduit-fill-calculator", "destination": "/conduit-fill-calculator.html" },
     { "source": "/conduit-bending-calculator", "destination": "/conduit-bending-calculator.html" },

@@ -102,7 +102,7 @@ export async function signInViaForm(page: Page) {
 
 /** Save a calculation into a job so a report exists to export. */
 export async function createJobWithCalculation(page: Page, name: string) {
-  await page.goto("/ampacity");
+  await page.goto("/wire-ampacity-calculator");
   await page.getByRole("button", { name: "Save", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Save calculation" })).toBeVisible();
   await page.getByLabel("Job / project name *").fill(name);

@@ -4,6 +4,7 @@ import { CalculatorShell } from "../../components/CalculatorShell";
 import { ResultCard } from "../../components/ResultCard";
 import { SelectField } from "../../components/fields";
 import { listedValue, usePersistentState } from "../../lib/usePersistentState";
+import { calculatorPath } from "../../lib/calculatorRoutes";
 import { useLoadSavedState } from "../../lib/useLoadSavedState";
 import { sizeLabel } from "../../lib/nec/types";
 import type { WireSize } from "../../lib/nec/types";
@@ -200,7 +201,7 @@ export default function ConduitFillPage() {
       subtitle="Chapter 9 · 1w 53% / 2w 31% / 3+ 40%"
       saveData={r ? {
         calculatorId: "conduit-fill",
-        path: "/conduit-fill",
+        path: calculatorPath("conduit-fill"),
         defaultTitle: "Conduit Fill",
         summary: `${CONDUIT_TYPE_LABEL[s.type]} ${s.tradeSize} · ${r.conductorCount} conductors`,
         result: `${r.fillPercent.toFixed(1)}% fill — ${r.pass ? "within code" : "over fill"}`,

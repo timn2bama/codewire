@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 test("invalid box-fill inputs suppress results, saving and the fill percentage", async ({
   page,
 }) => {
-  await page.goto("/box-fill");
+  await page.goto("/box-fill-calculator");
 
   const boxVolume = page.getByLabel("Box volume");
   const qty = page.getByLabel("Qty").first();

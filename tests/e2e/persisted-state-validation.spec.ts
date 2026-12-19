@@ -53,12 +53,12 @@ test.beforeEach(async ({ page }) => {
 test("an unlisted stored trade size is repaired instead of blanking conduit-fill", async ({
   page,
 }) => {
-  await page.goto("/conduit-fill");
+  await page.goto("/conduit-fill-calculator");
 
   // Before the repair the whole page was blank: the unknown trade size threw
   // from the calculation during render.
   await expect(
-    page.getByRole("heading", { name: "Conduit Fill" }),
+    page.getByRole("heading", { name: "Conduit Fill", exact: true }),
   ).toBeVisible();
   await expect(page.getByText("Within code")).toBeVisible();
   await expect(
@@ -90,10 +90,10 @@ test("an unlisted conductor size repairs to the page default, not the smallest l
       }),
     );
   });
-  await page.goto("/conduit-fill");
+  await page.goto("/conduit-fill-calculator");
 
   await expect(
-    page.getByRole("heading", { name: "Conduit Fill" }),
+    page.getByRole("heading", { name: "Conduit Fill", exact: true }),
   ).toBeVisible();
   await expect
     .poll(async () =>
@@ -109,7 +109,7 @@ test("an unlisted conductor size repairs to the page default, not the smallest l
 test("an unlisted stored conductor size is counted instead of read as zero", async ({
   page,
 }) => {
-  await page.goto("/box-fill");
+  await page.goto("/box-fill-calculator");
 
   // Four 12 AWG conductors, a 12 AWG EGC, one yoke and clamps in an 18 in³
   // box: 9.00 + 2.25 + 2.25 + 4.50 = 18.00 in³. The unknown size used to be
@@ -131,12 +131,12 @@ test("an unlisted stored conductor size is counted instead of read as zero", asy
 test("an unlisted stored wire size is repaired instead of blanking ampacity", async ({
   page,
 }) => {
-  await page.goto("/ampacity");
+  await page.goto("/wire-ampacity-calculator");
 
   // 10 AWG copper on the 90 °C column is 40 A, capped at the 75 °C
   // termination rating of 35 A (110.14(C)).
   await expect(
-    page.getByRole("heading", { name: "Wire Ampacity" }),
+    page.getByRole("heading", { name: "Wire Ampacity", exact: true }),
   ).toBeVisible();
   await expect(page.getByText("35 A")).toBeVisible();
   await expect(page.getByText("Base: 40 A")).toBeVisible();
@@ -145,7 +145,7 @@ test("an unlisted stored wire size is repaired instead of blanking ampacity", as
 test("an unlisted stored bend angle is repaired instead of producing a negative mark", async ({
   page,
 }) => {
-  await page.goto("/conduit-bending");
+  await page.goto("/conduit-bending-calculator");
 
   // 6" offset at the default 30°: 6 / sin 30° = 12.00". At the stored 999° the
   // same input rendered a −6.07" distance between marks.

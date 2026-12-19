@@ -3,6 +3,7 @@ import { CalculatorShell } from "../../components/CalculatorShell";
 import { ResultCard } from "../../components/ResultCard";
 import { NumberField, SelectField } from "../../components/fields";
 import { listedValue, usePersistentState } from "../../lib/usePersistentState";
+import { calculatorPath } from "../../lib/calculatorRoutes";
 import { useLoadSavedState } from "../../lib/useLoadSavedState";
 import { sizeLabel } from "../../lib/nec/types";
 import type { WireSize } from "../../lib/nec/types";
@@ -135,7 +136,7 @@ export default function BoxFillPage() {
       saveData={
         r ? {
         calculatorId: "box-fill",
-        path: "/box-fill",
+        path: calculatorPath("box-fill"),
         defaultTitle: "Box Fill",
         summary: `${boxVolume} in³ box · ${s.conductors.reduce(
           (n, c) => n + num(c.quantity),

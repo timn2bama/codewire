@@ -7,6 +7,7 @@ import {
   Segmented,
 } from "../../components/fields";
 import { listedValue, usePersistentState } from "../../lib/usePersistentState";
+import { calculatorPath } from "../../lib/calculatorRoutes";
 import { useLoadSavedState } from "../../lib/useLoadSavedState";
 import { sizeLabel, WIRE_SIZES } from "../../lib/nec/types";
 import type { Material, TempRating, WireSize } from "../../lib/nec/types";
@@ -149,7 +150,7 @@ export default function AmpacityPage() {
           ? undefined
           : {
               calculatorId: "ampacity",
-              path: "/ampacity",
+              path: calculatorPath("ampacity"),
               defaultTitle: "Wire Ampacity",
               summary: `${s.material.toUpperCase()} ${sizeLabel(s.size)} @${s.tempRating}°C · ${ambientC}°C ambient · ${currentCarrying} cond`,
               result: `${ampacityStr} usable`,

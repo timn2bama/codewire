@@ -1,7 +1,5 @@
 import { Link } from "react-router-dom";
-import { ChevronLeft } from "lucide-react";
 import landings from "../content/calculatorLandings.json";
-import { EDITION } from "../lib/nec/2023";
 
 interface LandingFaq {
   q: string;
@@ -17,8 +15,6 @@ interface CalculatorLanding {
   intro: string;
   how: string[];
   detail: string;
-  calcPath: string;
-  calcLabel: string;
   guidePath: string;
   guideLabel: string;
   faq: LandingFaq[];
@@ -27,54 +23,29 @@ interface CalculatorLanding {
 const pages = landings as CalculatorLanding[];
 
 /**
- * Search landing page for one calculator.
+ * How-to, NEC references, and FAQs for a calculator.
  *
- * The interactive tool keeps its own URL and canonical (`calcPath`). This page
- * is a separate document: a short how-to, FAQs, and a link into the tool.
- * Its canonical is its own path, set from route metadata, so the two URLs are
- * not duplicates of each other or of the longer guide.
+ * Rendered under the interactive tool on the canonical URL. The document
+ * title and canonical link come from route metadata for `page.path`.
  */
 export default function CalculatorLandingPage({ slug }: { slug: string }) {
   const page = pages.find((entry) => entry.slug === slug);
 
-  if (!page) {
-    return (
-      <div className="mx-auto max-w-2xl px-4 pt-10 text-center text-slate-400">
-        <p>Calculator page not found.</p>
-        <Link to="/" className="mt-3 inline-flex min-h-6 items-center text-brand">
-          ← Home
-        </Link>
-      </div>
-    );
-  }
+  if (!page) return null;
 
   const others = pages.filter((entry) => entry.slug !== page.slug);
 
   return (
-    <div className="mx-auto max-w-2xl px-4 pb-12 pt-4">
-      <header className="mb-4 flex items-center gap-2">
-        <Link
-          to="/"
-          className="rounded-lg p-2 text-slate-400 active:bg-slate-800"
-          aria-label="Back to calculators"
-        >
-          <ChevronLeft size={24} />
-        </Link>
-        <h1 className="text-2xl font-extrabold leading-tight">{page.h1}</h1>
-      </header>
+    <section
+      aria-label="Guide"
+      className="mx-auto max-w-2xl border-t border-slate-800 px-4 pb-32 pt-8"
+    >
+      <h2 className="text-lg font-bold">
+        {page.h1}
+      </h2>
+      <p className="mt-2 leading-relaxed text-slate-300">{page.intro}</p>
 
-      <p className="leading-relaxed text-slate-300">{page.intro}</p>
-
-      <div className="my-5">
-        <Link
-          to={page.calcPath}
-          className="inline-flex min-h-11 items-center rounded-xl bg-brand-dark px-6 font-semibold text-white active:brightness-110"
-        >
-          {page.calcLabel}
-        </Link>
-      </div>
-
-      <h2 className="mb-2 text-lg font-bold">How to use it</h2>
+      <h3 className="mb-2 mt-6 text-lg font-bold">How to use it</h3>
       <ol className="list-decimal space-y-2 pl-5 text-slate-300">
         {page.how.map((step) => (
           <li key={step}>{step}</li>
@@ -82,18 +53,18 @@ export default function CalculatorLandingPage({ slug }: { slug: string }) {
       </ol>
       <p className="mt-4 leading-relaxed text-slate-300">{page.detail}</p>
 
-      <h2 className="mb-3 mt-8 text-lg font-bold">Questions</h2>
+      <h3 className="mb-3 mt-8 text-lg font-bold">Questions</h3>
       <div className="space-y-4">
         {page.faq.map((item) => (
           <div key={item.q}>
-            <h3 className="font-semibold text-slate-100">{item.q}</h3>
+            <h4 className="font-semibold text-slate-100">{item.q}</h4>
             <p className="text-slate-300">{item.a}</p>
           </div>
         ))}
       </div>
 
       <nav aria-label="Related calculators" className="mt-8 space-y-2 text-sm">
-        <h2 className="text-lg font-bold text-slate-100">Other calculators</h2>
+        <h3 className="text-lg font-bold text-slate-100">Other calculators</h3>
         <ul className="space-y-1">
           {others.map((entry) => (
             <li key={entry.path}>
@@ -125,9 +96,9 @@ export default function CalculatorLandingPage({ slug }: { slug: string }) {
       </nav>
 
       <p className="mt-8 text-xs text-slate-400">
-        {EDITION.code}. {EDITION.note} Field aid only — not a substitute for the
-        code book or a licensed inspection.
+        NEC 2023. Field aid only — verify against the NEC edition adopted by
+        your AHJ. Not a substitute for the code book or a licensed inspection.
       </p>
-    </div>
+    </section>
   );
 }

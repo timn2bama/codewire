@@ -8,7 +8,7 @@ import { expect, test } from "@playwright/test";
 test("the fill percentage names the selected size and the advice is separate", async ({
   page,
 }) => {
-  await page.goto("/conduit-fill");
+  await page.goto("/conduit-fill-calculator");
 
   // Default state: three 12 AWG THHN conductors. 1/2" EMT is the smallest size
   // that fits, so it is also the selection and the advice must not look like a

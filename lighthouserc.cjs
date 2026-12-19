@@ -3,7 +3,11 @@ module.exports = {
     collect: {
       staticDistDir: "./dist",
       isSinglePageApplication: true,
-      url: ["http://localhost/", "http://localhost/voltage-drop", "http://localhost/ampacity"],
+      url: [
+        "http://localhost/",
+        "http://localhost/voltage-drop-calculator",
+        "http://localhost/wire-ampacity-calculator",
+      ],
       numberOfRuns: 3,
       settings: {
         // Accessibility and SEO were never collected: performance-only meant those

@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 test("invalid conduit quantities suppress compliance, sizing, and saving", async ({
   page,
 }) => {
-  await page.goto("/conduit-fill");
+  await page.goto("/conduit-fill-calculator");
 
   const quantity = page.getByLabel("Qty");
 
