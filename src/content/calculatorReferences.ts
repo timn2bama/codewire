@@ -626,14 +626,39 @@ export function renderCalculatorReferenceHtml(slug: string): string {
     .join("");
 }
 
+function skipUntilTagClose(html: string, from: number, tag: string): number {
+  const lower = html.toLowerCase();
+  const close = `</${tag}`;
+  const closeAt = lower.indexOf(close, from);
+  if (closeAt === -1) return html.length;
+  const end = html.indexOf(">", closeAt + close.length);
+  return end === -1 ? html.length : end + 1;
+}
+
 export function visibleWordCount(html: string): number {
-  const text = html
-    .replace(/<script[\s\S]*?<\/script>/gi, " ")
-    .replace(/<style[\s\S]*?<\/style>/gi, " ")
-    .replace(/<[^>]+>/g, " ")
+  let text = "";
+  let index = 0;
+  while (index < html.length) {
+    if (html[index] !== "<") {
+      text += html[index];
+      index += 1;
+      continue;
+    }
+    const tagEnd = html.indexOf(">", index + 1);
+    if (tagEnd === -1) break;
+    const rawTag = html.slice(index + 1, tagEnd).trim().toLowerCase();
+    const tagName = rawTag.split(/\s/, 1)[0]?.replace(/\/$/, "") ?? "";
+    if (tagName === "script" || tagName === "style") {
+      index = skipUntilTagClose(html, tagEnd + 1, tagName);
+    } else {
+      index = tagEnd + 1;
+    }
+    text += " ";
+  }
+  const words = text
     .replace(/&[a-z]+;/gi, " ")
     .replace(/\s+/g, " ")
     .trim();
-  if (!text) return 0;
-  return text.split(" ").length;
+  if (!words) return 0;
+  return words.split(" ").length;
 }

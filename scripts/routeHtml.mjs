@@ -52,10 +52,15 @@ export function renderPage(template, { title, desc, path, ldStr, body }) {
     /<script type="application\/ld\+json">[\s\S]*?<\/script>/,
     () => `<script type="application/ld+json">${ldStr}</script>`,
   );
-  html = html.replace(
-    /<div id="root">[\s\S]*?<\/div>(?=\s*(?:<script[\s\S]*?<\/script>\s*)*<\/body>)/,
-    () => `<div id="root">${body}</div>`,
-  );
+  const rootStart = html.indexOf('<div id="root">');
+  const bodyEnd = html.lastIndexOf("</body>");
+  if (rootStart === -1 || bodyEnd === -1 || bodyEnd < rootStart) {
+    throw new Error("Built HTML is missing #root or </body>");
+  }
+  html =
+    html.slice(0, rootStart) +
+    `<div id="root">${body}</div>\n  ` +
+    html.slice(bodyEnd);
   return html;
 }
 

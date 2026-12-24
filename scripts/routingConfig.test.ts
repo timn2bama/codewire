@@ -39,11 +39,18 @@ const VALID_STATIC = [
   "/codewire-vs-uglys",
 ] as const;
 
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
 function rewriteMatches(source: string, path: string): boolean {
   if (source === path) return true;
   const pattern = source
-    .replace(/:[A-Za-z0-9_]+/g, "[^/]+")
-    .replace(/\//g, "\\/");
+    .split("/")
+    .map((segment) =>
+      segment.startsWith(":") ? "[^/]+" : escapeRegExp(segment),
+    )
+    .join("/");
   return new RegExp(`^${pattern}$`).test(path);
 }
 
