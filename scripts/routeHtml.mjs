@@ -53,8 +53,8 @@ export function renderPage(template, { title, desc, path, ldStr, body }) {
     () => `<script type="application/ld+json">${ldStr}</script>`,
   );
   html = html.replace(
-    /<div id="root">[\s\S]*?<\/div>\s*<\/body>/,
-    () => `<div id="root">${body}</div>\n  </body>`,
+    /<div id="root">[\s\S]*?<\/div>(?=\s*(?:<script[\s\S]*?<\/script>\s*)*<\/body>)/,
+    () => `<div id="root">${body}</div>`,
   );
   return html;
 }
@@ -63,7 +63,7 @@ export function renderPage(template, { title, desc, path, ldStr, body }) {
  * Crawl fallback for a calculator. The interactive tool is the React page;
  * this body is the how-to and FAQ that ship in the raw HTML.
  */
-export function landingBody(page, pages) {
+export function landingBody(page, pages, referenceHtml = "") {
   const how = page.how.map((step) => `<li>${esc(step)}</li>`).join("");
   const faq = page.faq
     .map((item) => `<div><h3>${esc(item.q)}</h3><p>${esc(item.a)}</p></div>`)
@@ -82,6 +82,7 @@ export function landingBody(page, pages) {
         <h2>How to use it</h2>
         <ol>${how}</ol>
         <p>${esc(page.detail)}</p>
+        ${referenceHtml}
         <h2>Questions</h2>
         ${faq}
         <h2>Other calculators</h2>

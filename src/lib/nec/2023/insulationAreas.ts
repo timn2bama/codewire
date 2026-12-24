@@ -67,7 +67,7 @@ const XHHW: Partial<Record<WireSize, number>> = {
   "1000": 1.3519,
 };
 
-const TABLE_5: Record<Insulation, Partial<Record<WireSize, number>>> = {
+export const TABLE_5: Record<Insulation, Partial<Record<WireSize, number>>> = {
   THHN,
   XHHW,
 };

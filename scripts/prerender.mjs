@@ -16,6 +16,7 @@ import {
   escapeHtmlText as esc,
 } from "./htmlEscape.mjs";
 import { landingBody, landingJsonLd, renderPage, SITE } from "./routeHtml.mjs";
+import { renderCalculatorReferenceHtml } from "../src/content/calculatorReferences.ts";
 
 const dist = join(process.cwd(), "dist");
 const template = readFileSync(join(dist, "index.html"), "utf8");
@@ -227,10 +228,44 @@ for (const page of landings) {
     desc: metadata.description,
     path: page.path,
     ldStr: landingJsonLd(page),
-    body: landingBody(page, landings),
+    body: landingBody(
+      page,
+      landings,
+      renderCalculatorReferenceHtml(page.slug),
+    ),
   });
   writeFileSync(join(dist, page.path.replace(/^\//, "") + ".html"), html);
   count++;
 }
+
+const notFoundHtml = renderPage(template, {
+  title: "Page not found — Codewire",
+  desc: "That address is not a Codewire page. Open a calculator or return to the home screen.",
+  path: "/404",
+  ldStr: JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    name: "Page not found",
+    url: `${SITE}/404`,
+  }),
+  body: `
+      <main class="crawl-fallback">
+        <h1>Page not found</h1>
+        <p>That address is not a Codewire page. Open a calculator or return home.</p>
+        <ul>
+          <li><a href="/">All Codewire calculators</a></li>
+          <li><a href="/voltage-drop-calculator">Voltage drop calculator</a></li>
+          <li><a href="/conduit-fill-calculator">Conduit fill calculator</a></li>
+          <li><a href="/conduit-bending-calculator">Conduit bending calculator</a></li>
+          <li><a href="/box-fill-calculator">Box fill calculator</a></li>
+          <li><a href="/wire-ampacity-calculator">Wire ampacity calculator</a></li>
+        </ul>
+      </main>`,
+}).replace(
+  /<meta name="robots" content="index, follow" \/>/,
+  '<meta name="robots" content="noindex" />',
+);
+writeFileSync(join(dist, "404.html"), notFoundHtml);
+count++;
 
 console.log(`prerender: wrote ${count} pages`);

@@ -106,16 +106,17 @@ test("a derated ampacity is never rounded up past its own load badge", async ({
 
   await expect(page.getByText("Derated:")).toBeVisible();
   // The exact computed ampacity is shown (the Derated stat carries it too).
-  await expect(page.getByText("24.6 A").first()).toBeVisible();
+  const result = page.getByTestId("calc-result");
+  await expect(result.getByText("24.6 A").first()).toBeVisible();
   // Not rounded up to the load it fails.
-  await expect(page.getByText("25 A", { exact: true })).toHaveCount(0);
-  await expect(page.getByText("< 25 A")).toBeVisible();
+  await expect(result.getByText("25 A", { exact: true })).toHaveCount(0);
+  await expect(result.getByText("< 25 A")).toBeVisible();
 
   // A whole-ampere ampacity still reads as a whole number in the headline
   // (two exact "30 A" nodes: the headline and the "Base" stat — a headline of
   // "30.0 A" would leave only one).
   await page.getByLabel("Ambient temp").fill("30");
-  await expect(page.getByText("30 A", { exact: true })).toHaveCount(2);
+  await expect(result.getByText("30 A", { exact: true })).toHaveCount(2);
   // Ampacity is 30 A, above this 25 A load, but 240.4(D)(4) limits 12 AWG
   // copper to a 20 A overcurrent device. The badge follows that cap.
   await expect(page.getByText("240.4(D) max 20 A")).toBeVisible();

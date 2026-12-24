@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { CalculatorReference } from "../components/CalculatorReference";
 import landings from "../content/calculatorLandings.json";
 
 interface LandingFaq {
@@ -52,6 +53,8 @@ export default function CalculatorLandingPage({ slug }: { slug: string }) {
         ))}
       </ol>
       <p className="mt-4 leading-relaxed text-slate-300">{page.detail}</p>
+
+      <CalculatorReference slug={page.slug} />
 
       <h3 className="mb-3 mt-8 text-lg font-bold">Questions</h3>
       <div className="space-y-4">

@@ -112,7 +112,7 @@ describe("canonical calculator URLs", () => {
         desc: page.description,
         path: page.path,
         ldStr: landingJsonLd(page),
-        body: landingBody(page, landings),
+        body: landingBody(page, landings, "<h2>NEC reference tables</h2><table><thead><tr><th>Size</th></tr></thead><tbody><tr><td>12</td></tr></tbody></table>"),
       });
       const jsonLd = JSON.parse(
         html.match(

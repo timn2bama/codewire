@@ -5,11 +5,19 @@
 Site: https://codewire.tools
 
 ## What it does
-- **Voltage Drop** — percent voltage drop over a run and the minimum wire size to stay within 3% (branch) / 5% (total). NEC 210.19, Chapter 9.
-- **Conduit Fill** — whether a set of conductors fits a conduit, and the smallest conduit that passes. NEC Chapter 9, Tables 1, 4, 5 (EMT, IMC, RMC, PVC 40/80, ENT, FMC, LFMC; THHN/THWN-2 and XHHW).
-- **Conduit Bending** — offsets, three- and four-point saddles, and 90° stub-ups (geometry).
-- **Box Fill** — required cubic inches versus box volume. NEC 314.16.
-- **Wire Ampacity** — allowable ampacity with ambient-temperature and conductor-bundling derating plus termination-temperature limits. NEC 310.16, 310.15.
+- **Voltage Drop** — percent voltage drop over a run and the minimum wire size to stay within 3% (branch) / 5% (total). NEC 210.19, Chapter 9. https://codewire.tools/voltage-drop-calculator
+- **Conduit Fill** — whether a set of conductors fits a conduit, and the smallest conduit that passes. NEC Chapter 9, Tables 1, 4, 5 (EMT, IMC, RMC, PVC 40/80, FMC, LFMC; THHN/THWN-2 and XHHW). https://codewire.tools/conduit-fill-calculator
+- **Conduit Bending** — offsets, three- and four-point saddles, and 90° stub-ups (geometry). https://codewire.tools/conduit-bending-calculator
+- **Box Fill** — required cubic inches versus box volume. NEC 314.16. https://codewire.tools/box-fill-calculator
+- **Wire Ampacity** — allowable ampacity with ambient-temperature and conductor-bundling derating plus termination-temperature limits. NEC 310.16, 310.15. https://codewire.tools/wire-ampacity-calculator
+
+## Guides
+- Voltage drop guide: https://codewire.tools/voltage-drop-guide
+- Conduit fill guide: https://codewire.tools/conduit-fill-guide
+- Box fill guide: https://codewire.tools/box-fill-guide
+- Conduit bending guide: https://codewire.tools/conduit-bending-guide
+- Wire size chart: https://codewire.tools/wire-size-chart
+- Codewire vs Ugly's: https://codewire.tools/codewire-vs-uglys
 
 ## Key facts
 - Works fully offline; installable to a phone home screen.

@@ -19,6 +19,29 @@ body,
   padding: 1.5rem;
 }
 
+.crawl-fallback table,
+.calculator-reference table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.crawl-fallback th,
+.crawl-fallback td,
+.calculator-reference th,
+.calculator-reference td {
+  border-bottom: 1px solid #1e293b;
+  padding: 0.5rem 0.75rem 0.5rem 0;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.ref-table-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
 body {
   @apply bg-slate-950 text-slate-100 antialiased;
   /* respect device notches */
@@ -50,6 +73,9 @@ body {
   }
   .guide-content strong {
     @apply text-slate-100;
+  }
+  .guide-content a {
+    @apply inline-flex min-h-6 items-center text-brand;
   }
   .guide-content table {
     @apply mb-4 w-full border-collapse text-sm;
