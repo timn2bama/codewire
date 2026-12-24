@@ -68,7 +68,10 @@ export function CalculatorShell({
       </p>
 
       {/* Sticky live result */}
-      <div className="fixed inset-x-0 bottom-0 border-t border-slate-800 bg-slate-900/95 backdrop-blur">
+      <div
+        className="fixed inset-x-0 bottom-0 border-t border-slate-800 bg-slate-900/95 backdrop-blur"
+        data-testid="calc-result"
+      >
         <div className="mx-auto max-w-2xl px-4 py-3">{result}</div>
       </div>
 

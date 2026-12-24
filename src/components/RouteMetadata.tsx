@@ -45,7 +45,21 @@ export function RouteMetadata() {
         pathname === HOME_METADATA.path
           ? HOME_METADATA
           : (await loadRouteMetadata()).get(pathname);
-      if (!active || !metadata) return;
+      if (!active) return;
+
+      const robots = document.querySelector<HTMLMetaElement>(
+        'meta[name="robots"]',
+      );
+      const isJobRoute = /^\/jobs\/[^/]+(?:\/report)?$/.test(pathname);
+      if (!metadata && !isJobRoute) {
+        document.title = "Page not found — Codewire";
+        if (robots) robots.content = "noindex, nofollow";
+        return;
+      }
+      if (robots) {
+        robots.content = isJobRoute ? "noindex, nofollow" : "index, follow";
+      }
+      if (!metadata) return;
 
       const canonicalUrl = `${SITE}${metadata.path}`;
       document.title = metadata.title;

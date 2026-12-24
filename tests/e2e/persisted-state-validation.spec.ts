@@ -114,10 +114,11 @@ test("an unlisted stored conductor size is counted instead of read as zero", asy
   // Four 12 AWG conductors, a 12 AWG EGC, one yoke and clamps in an 18 in³
   // box: 9.00 + 2.25 + 2.25 + 4.50 = 18.00 in³. The unknown size used to be
   // read as zero, so the same box was reported as 4.50 in³ and "Fits".
-  await expect(page.getByText("18.00 in³")).toBeVisible();
-  await expect(page.getByText("Remaining: 0.00 in³")).toBeVisible();
-  await expect(page.getByText("4.50 in³")).toHaveCount(0);
-  await expect(page.getByText("Required (box 18 in³)")).toBeVisible();
+  const result = page.getByTestId("calc-result");
+  await expect(result.getByText("18.00 in³")).toBeVisible();
+  await expect(result.getByText("Remaining: 0.00 in³")).toBeVisible();
+  await expect(result.getByText("4.50 in³")).toHaveCount(0);
+  await expect(result.getByText("Required (box 18 in³)")).toBeVisible();
 
   await expect
     .poll(async () =>

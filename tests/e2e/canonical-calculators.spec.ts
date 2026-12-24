@@ -49,6 +49,9 @@ test("prerenders canonical calculator HTML and skips the legacy files", () => {
     );
     expect(html, file).toContain('"@type":"FAQPage"');
     expect(html, file).toContain(calculator.question);
+    expect(html, file).toContain("<table>");
+    expect(html, file).toContain("Worked example");
+    expect(html, file).toContain("Common mistakes");
     expect(existsSync(`dist${calculator.legacy}.html`), calculator.legacy).toBe(
       false,
     );

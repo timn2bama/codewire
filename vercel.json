@@ -24,7 +24,13 @@
     { "source": "/wire-size-chart", "destination": "/wire-size-chart.html" },
     { "source": "/box-fill-guide", "destination": "/box-fill-guide.html" },
     { "source": "/conduit-bending-guide", "destination": "/conduit-bending-guide.html" },
-    { "source": "/((?!api/).*)", "destination": "/index.html" }
+    { "source": "/login", "destination": "/index.html" },
+    { "source": "/account", "destination": "/index.html" },
+    { "source": "/jobs", "destination": "/index.html" },
+    { "source": "/jobs/:id/report", "destination": "/index.html" },
+    { "source": "/jobs/:id", "destination": "/index.html" },
+    { "source": "/terms", "destination": "/index.html" },
+    { "source": "/privacy", "destination": "/index.html" }
   ],
   "headers": [
     {

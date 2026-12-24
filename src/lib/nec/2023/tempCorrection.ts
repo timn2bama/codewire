@@ -10,7 +10,7 @@ interface CorrectionRange {
  * based on 30°C. Look up by the highest range whose maxC >= ambient.
  * `null` means the conductor may not be used at that ambient/rating.
  */
-const CORRECTION: CorrectionRange[] = [
+export const AMBIENT_CORRECTION_RANGES: CorrectionRange[] = [
   { maxC: 10, f: { 60: 1.29, 75: 1.2, 90: 1.15 } },
   { maxC: 15, f: { 60: 1.22, 75: 1.15, 90: 1.12 } },
   { maxC: 20, f: { 60: 1.15, 75: 1.11, 90: 1.08 } },
@@ -34,7 +34,7 @@ export function ambientCorrection(
   ambientC: number,
   temp: TempRating,
 ): number | null {
-  for (const range of CORRECTION) {
+  for (const range of AMBIENT_CORRECTION_RANGES) {
     if (ambientC <= range.maxC) return range.f[temp];
   }
   return null; // above the highest listed range

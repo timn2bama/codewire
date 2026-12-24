@@ -121,8 +121,8 @@ describe("calculator landing pages", () => {
     }
 
     const all = pages.map(pageText).join("\n");
-    expect(all).not.toContain("210.19(A)");
-    expect(all).not.toContain("215.2(A)");
+    expect(all).toContain("210.19");
+    expect(all).toContain("215.2");
     expect(all).not.toContain("Annex C");
 
     const bending = pageText(pages.find((page) => page.path === "/conduit-bending-calculator")!);

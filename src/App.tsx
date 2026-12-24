@@ -21,6 +21,7 @@ const GuidePage = lazy(() => import("./pages/GuidePage"));
 const CalculatorLandingPage = lazy(
   () => import("./pages/CalculatorLandingPage"),
 );
+const NotFound = lazy(() => import("./pages/NotFound"));
 const VoltageDropPage = lazy(
   () => import("./calculators/voltage-drop/VoltageDropPage"),
 );
@@ -197,7 +198,7 @@ export default function App() {
                 {E2E_PROBE && (
                   <Route path="/__error-probe" element={<ErrorProbe />} />
                 )}
-                <Route path="*" element={<Home />} />
+                <Route path="*" element={<NotFound />} />
               </Routes>
             </RouteErrorBoundary>
           </main>
