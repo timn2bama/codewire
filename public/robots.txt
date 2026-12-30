@@ -33,8 +33,4 @@ Allow: /
 User-agent: CCBot
 Allow: /
 
-# Keep private/app-internal routes out of the index
-Disallow: /account
-Disallow: /jobs
-
 Sitemap: https://codewire.tools/sitemap.xml

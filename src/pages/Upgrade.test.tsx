@@ -98,6 +98,10 @@ describe("Upgrade billing state", () => {
     expect(text).toMatch(/Unlimited/);
     expect(text).toMatch(/This device only/);
     expect(text).toMatch(/Print or save as PDF/);
+    expect(text).toMatch(/Sample PDF job report/);
+    expect(markup).toContain("/marketing/job-report-preview.webp");
+    expect(markup).toContain('width="1440"');
+    expect(markup).toContain('height="1304"');
     expect(text).toMatch(/\$6/);
     expect(text).toMatch(/\$45/);
     expect(text).toMatch(/Continue to secure checkout/);
