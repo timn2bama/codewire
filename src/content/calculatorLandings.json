@@ -193,5 +193,83 @@
         "a": "Yes. Enter the load in amps. The suggestion is the smallest size whose usable ampacity covers that load and whose 240.4(D) overcurrent cap is not below it."
       }
     ]
+  },
+  {
+    "slug": "grounding-bonding",
+    "path": "/grounding-bonding-calculator",
+    "title": "Grounding and Bonding Calculator — NEC 250.66 and 250.122 — Codewire",
+    "description": "Grounding and bonding calculator for NEC 2023 Table 250.66 grounding electrode conductors and Table 250.122 equipment grounding conductors, including parallel sets, electrode caps, and 250.122(B) upsizing.",
+    "h1": "Grounding and Bonding Calculator",
+    "intro": "Size the grounding electrode conductor from the service conductors, or the equipment grounding conductor from the breaker. The calculator uses NEC 2023 Tables 250.66 and 250.122 and runs offline.",
+    "how": [
+      "Choose GEC for Table 250.66 or EGC for Table 250.122.",
+      "For a GEC, enter the service material, largest ungrounded size, parallel sets, GEC material, and electrode. Mark whether this conductor is the sole connection to that electrode.",
+      "For an EGC, enter the overcurrent rating, EGC material, and the minimum and installed ungrounded sizes so 250.122(B) can upsize the ground when voltage drop increased the circuit conductors.",
+      "Read the conductor size, the table size before any cap, and the NEC citation for the rule that controlled the result."
+    ],
+    "detail": "Table 250.66 sizes the grounding electrode conductor from the largest ungrounded service-entrance conductor. Note 1 adds the circular mils of parallel sets. 250.66(A) caps a sole rod, pipe, or plate connection at 6 AWG copper or 4 AWG aluminum. 250.66(B) caps a sole concrete-encased connection at 4 AWG copper. 250.66(C) caps a sole ground-ring connection at the ring conductor. Table 250.122 sizes the equipment grounding conductor from the overcurrent device. 250.122(B) increases a wire-type EGC in proportion to ungrounded conductors that were increased for voltage drop. 250.122(A) says the EGC is not required to be larger than those circuit conductors.",
+    "guidePath": "/wire-size-chart",
+    "guideLabel": "Wire size chart by amperage",
+    "faq": [
+      {
+        "q": "What is the difference between a GEC and an EGC?",
+        "a": "The grounding electrode conductor connects the service to the grounding electrodes and is sized from Table 250.66. The equipment grounding conductor is the fault-return path on a circuit and is sized from Table 250.122."
+      },
+      {
+        "q": "Does a ground rod need the full Table 250.66 conductor?",
+        "a": "Not when that conductor is the sole connection to a rod, pipe, or plate electrode. NEC 250.66(A) does not require more than 6 AWG copper or 4 AWG aluminum for that portion."
+      },
+      {
+        "q": "How are parallel service conductors handled?",
+        "a": "Table 250.66 Note 1 adds the circular-mil area of the corresponding ungrounded conductors of each parallel set, then the table is read from that equivalent area."
+      },
+      {
+        "q": "When does 250.122(B) increase the equipment grounding conductor?",
+        "a": "When the ungrounded conductors are increased for a reason other than 310.15(B) ambient correction or 310.15(C) bundling. Voltage-drop upsizing is the usual case. The increase follows the circular-mil ratio, and 250.122(A) still caps the EGC at the ungrounded conductor size."
+      },
+      {
+        "q": "What size copper EGC does a 20 A breaker need?",
+        "a": "Table 250.122 lists 12 AWG copper and 10 AWG aluminum for a device not exceeding 20 A, before any 250.122(B) upsizing."
+      }
+    ]
+  },
+  {
+    "slug": "breaker-sizing",
+    "path": "/breaker-sizing-calculator",
+    "title": "Circuit Breaker and Wire Sizing Calculator — NEC 240.6 and 310.16 — Codewire",
+    "description": "Circuit breaker and wire sizing calculator for NEC 2023. Apply the 125 percent continuous-load factor, Table 240.6(A) standard ratings, Table 310.16, 110.14(C) terminations, and 240.4(D)/(B)/(C).",
+    "h1": "Circuit Breaker and Wire Sizing Calculator",
+    "intro": "Turn a continuous and noncontinuous load into a minimum circuit ampacity, the next standard breaker, and the smallest copper or aluminum wire. The calculator uses NEC 2023 and runs offline.",
+    "how": [
+      "Enter continuous and noncontinuous load in amps, or in watts or VA with voltage and single-phase or three-phase.",
+      "Choose copper or aluminum and a 60°C or 75°C termination rating. Optional ambient and bundling inputs apply 310.15 corrections.",
+      "Read the minimum ampacity from 210.20(A) or 215.3, the Table 240.6(A) standard rating, and the Table 310.16 wire size after 110.14(C) and 240.4.",
+      "Mark a multioutlet receptacle branch circuit when 240.4(B) next-size-up is not allowed."
+    ],
+    "detail": "Minimum circuit ampacity is 125 percent of the continuous load plus 100 percent of the noncontinuous load. The overcurrent device is the next standard rating in Table 240.6(A), which includes 10 A in the 2023 edition. Conductors come from Table 310.16 at the 110.14(C) termination column. 240.4(D) caps 14, 12, and 10 AWG copper at 15, 20, and 30 A, and 12 and 10 AWG aluminum at 15 and 25 A. 240.4(B) can allow the next higher standard rating at 800 A or less when the ampacity is not already a standard rating, except on multioutlet receptacle branch circuits. Above 800 A, 240.4(C) requires conductor ampacity to meet the device rating. Motor, HVAC, and welder circuits follow Articles 430, 440, and 630.",
+    "guidePath": "/wire-ampacity-calculator",
+    "guideLabel": "Wire ampacity calculator",
+    "faq": [
+      {
+        "q": "Why is a 40 A continuous load a 50 A circuit?",
+        "a": "NEC 210.20(A) and 215.3 require 125 percent of a continuous load. 1.25 × 40 A = 50 A, and 50 A is a Table 240.6(A) standard rating."
+      },
+      {
+        "q": "Which Table 310.16 column does the breaker calculator use?",
+        "a": "The usable ampacity cannot exceed the 110.14(C) termination column. The default is 60°C for circuits 100 A and less unless 75°C terminations are selected. The 90°C column is only the starting point when ambient or bundling correction is applied."
+      },
+      {
+        "q": "What does 240.4(D) change?",
+        "a": "It caps the overcurrent device on small conductors: 14 AWG copper 15 A, 12 AWG copper 20 A, 10 AWG copper 30 A, 12 AWG aluminum 15 A, and 10 AWG aluminum 25 A."
+      },
+      {
+        "q": "When does 240.4(B) next-size-up apply?",
+        "a": "When the device is 800 A or less, the conductor ampacity is not already a standard rating, and the circuit is not a multioutlet branch circuit supplying cord-and-plug portable loads. Above 800 A, 240.4(C) requires the conductor ampacity to meet the device rating."
+      },
+      {
+        "q": "Can I enter the load in watts?",
+        "a": "Yes. Enter watts or VA, the system voltage, and single-phase or three-phase. Single-phase current is watts divided by voltage. Three-phase current divides by voltage times √3."
+      }
+    ]
   }
 ]

@@ -31,7 +31,7 @@ const metadataByPath = new Map(
 );
 
 /**
- * Marketing pages that are not calculators. The five calculators are rendered
+ * Marketing pages that are not calculators. The seven calculators are rendered
  * from calculatorLandings.json onto their canonical URLs only — the legacy
  * short paths are HTTP redirects and must not get a static HTML file, or that
  * file would shadow the 301.
@@ -41,18 +41,18 @@ const routeDetails = [
     path: "/about",
     h1: "What is Codewire?",
     intro:
-      "Codewire is a field reference app for electricians. It replaces juggling several apps and a paper code book by putting the five most-used National Electrical Code calculators in one fast, offline, mobile-first tool with instant pass/fail.",
+      "Codewire is a field reference app for electricians. It replaces juggling several apps and a paper code book by putting seven National Electrical Code calculators in one fast, offline, mobile-first tool with instant pass/fail.",
     how: [
       "Enter values you already have — wire size, amps, run length, box size. It's a calculator, not a measuring tool.",
       "Each tool runs the NEC formula and tables and shows a clear pass / fail as you type.",
       "Save calculations to jobs; everything works offline.",
     ],
     detail:
-      "The five calculators are voltage drop, conduit fill, conduit bending, box fill and wire ampacity, based on the NEC 2023 edition. The calculators are free; Codewire Pro ($6/month or $45/year) adds unlimited saved jobs, cloud sync and PDF export.",
+      "The seven calculators are voltage drop, conduit fill, conduit bending, box fill, wire ampacity, grounding and bonding, and breaker sizing, based on the NEC 2023 edition. The calculators are free; Codewire Pro ($6/month or $45/year) adds unlimited saved jobs, cloud sync and PDF export.",
     faq: [
       {
         q: "Is Codewire free?",
-        a: "Yes. All five NEC calculators are free, with up to two saved jobs on your device. Codewire Pro ($6/month or $45/year) adds unlimited jobs, cloud sync across devices, and PDF report export.",
+        a: "Yes. All seven NEC calculators are free, with up to two saved jobs on your device. Codewire Pro ($6/month or $45/year) adds unlimited jobs, cloud sync across devices, and PDF report export.",
       },
       {
         q: "Does Codewire work offline?",
@@ -259,6 +259,8 @@ const notFoundHtml = renderPage(template, {
           <li><a href="/conduit-bending-calculator">Conduit bending calculator</a></li>
           <li><a href="/box-fill-calculator">Box fill calculator</a></li>
           <li><a href="/wire-ampacity-calculator">Wire ampacity calculator</a></li>
+          <li><a href="/grounding-bonding-calculator">Grounding and bonding calculator</a></li>
+          <li><a href="/breaker-sizing-calculator">Breaker sizing calculator</a></li>
         </ul>
       </main>`,
 }).replace(

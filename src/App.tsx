@@ -1,6 +1,6 @@
 import { lazy, Suspense } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
-import { CALCULATOR_ROUTES } from "./lib/calculatorRoutes";
+import { LEGACY_CALCULATOR_ROUTES } from "./lib/calculatorRoutes";
 import Home from "./pages/Home";
 import { CloudSyncManager } from "./components/CloudSyncManager";
 import { RouteMetadata } from "./components/RouteMetadata";
@@ -36,6 +36,12 @@ const BoxFillPage = lazy(
 );
 const ConduitBendingPage = lazy(
   () => import("./calculators/conduit-bending/ConduitBendingPage"),
+);
+const GroundingBondingPage = lazy(
+  () => import("./calculators/grounding-bonding/GroundingBondingPage"),
+);
+const BreakerSizingPage = lazy(
+  () => import("./calculators/breaker-sizing/BreakerSizingPage"),
 );
 
 /**
@@ -188,7 +194,25 @@ export default function App() {
                     </>
                   }
                 />
-                {CALCULATOR_ROUTES.map((route) => (
+                <Route
+                  path="/grounding-bonding-calculator"
+                  element={
+                    <>
+                      <GroundingBondingPage />
+                      <CalculatorLandingPage slug="grounding-bonding" />
+                    </>
+                  }
+                />
+                <Route
+                  path="/breaker-sizing-calculator"
+                  element={
+                    <>
+                      <BreakerSizingPage />
+                      <CalculatorLandingPage slug="breaker-sizing" />
+                    </>
+                  }
+                />
+                {LEGACY_CALCULATOR_ROUTES.map((route) => (
                   <Route
                     key={route.legacyPath}
                     path={route.legacyPath}

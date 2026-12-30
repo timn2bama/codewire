@@ -83,6 +83,70 @@ describe("Codewire data backups", () => {
     expect(backup.tombstones.jobs).toEqual([{ id: "old-job", updatedAt: 50 }]);
   });
 
+  it("accepts saved grounding and breaker calculations", () => {
+    const backup = parseBackup(
+      JSON.stringify({
+        ...validBackup,
+        savedCalcs: [
+          {
+            id: "calc-gec",
+            jobId: "job-1",
+            calculatorId: "grounding-bonding",
+            path: "/grounding-bonding-calculator",
+            title: "Service GEC",
+            summary: "GEC",
+            result: "6 AWG",
+            state: {
+              mode: "gec",
+              serviceMaterial: "cu",
+              serviceSize: "3/0",
+              parallelSets: 1,
+              gecMaterial: "cu",
+              electrode: "rod-pipe-plate",
+              soleConnection: "yes",
+              ringSize: "1250",
+              ocpdAmps: 20,
+              egcMaterial: "cu",
+              ungroundedMaterial: "cu",
+              minimumUngroundedSize: "12",
+              installedUngroundedSize: "12",
+            },
+            createdAt: 110,
+            updatedAt: 210,
+          },
+          {
+            id: "calc-breaker",
+            jobId: "job-1",
+            calculatorId: "breaker-sizing",
+            path: "/breaker-sizing-calculator",
+            title: "EV charger",
+            summary: "50 A",
+            result: "50 A · 6 AWG",
+            state: {
+              loadUnit: "amps",
+              continuous: 40,
+              noncontinuous: 0,
+              voltage: 240,
+              phase: "single",
+              material: "cu",
+              terminationRating: 60,
+              ambientC: 30,
+              currentCarrying: 3,
+              multioutlet: "no",
+            },
+            createdAt: 110,
+            updatedAt: 210,
+          },
+        ],
+      }),
+    );
+
+    expect(backup.savedCalcs.map((calc) => calc.calculatorId)).toEqual([
+      "grounding-bonding",
+      "breaker-sizing",
+    ]);
+  });
+
   it("validates the whole backup before merging it", () => {
     const backup = parseBackup(JSON.stringify(validBackup));
     mergeBackup(backup);

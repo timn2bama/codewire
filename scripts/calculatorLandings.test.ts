@@ -52,6 +52,16 @@ const EXPECTED = [
     phrase: /wire ampacity calculator/i,
     citations: ["310.16", "310.15", "110.14(C)", "240.4(D)"],
   },
+  {
+    path: "/grounding-bonding-calculator",
+    phrase: /grounding and bonding calculator/i,
+    citations: ["250.66", "250.122", "250.66(A)", "250.122(B)"],
+  },
+  {
+    path: "/breaker-sizing-calculator",
+    phrase: /breaker and wire sizing calculator/i,
+    citations: ["210.20(A)", "240.6(A)", "110.14(C)", "240.4(D)", "240.4(B)"],
+  },
 ] as const;
 
 function pageText(page: Landing): string {
@@ -148,7 +158,7 @@ describe("calculator landing pages", () => {
     }
   });
 
-  it("links the five pages to each other and to pricing in the prerender body", () => {
+  it("links the calculator pages to each other and to pricing in the prerender body", () => {
     const prerender = readFileSync(resolve(process.cwd(), "scripts/prerender.mjs"), "utf8");
     const routeHtml = readFileSync(resolve(process.cwd(), "scripts/routeHtml.mjs"), "utf8");
 

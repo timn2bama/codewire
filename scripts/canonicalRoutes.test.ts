@@ -19,6 +19,8 @@ const CANONICAL = [
   "/conduit-bending-calculator",
   "/box-fill-calculator",
   "/wire-ampacity-calculator",
+  "/grounding-bonding-calculator",
+  "/breaker-sizing-calculator",
 ] as const;
 
 interface Redirect {

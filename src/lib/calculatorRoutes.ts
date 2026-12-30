@@ -33,7 +33,20 @@ export const CALCULATOR_ROUTES = [
     legacyPath: "/ampacity",
     path: "/wire-ampacity-calculator",
   },
+  {
+    id: "grounding-bonding",
+    path: "/grounding-bonding-calculator",
+  },
+  {
+    id: "breaker-sizing",
+    path: "/breaker-sizing-calculator",
+  },
 ] as const;
+
+export const LEGACY_CALCULATOR_ROUTES = CALCULATOR_ROUTES.filter(
+  (route): route is (typeof CALCULATOR_ROUTES)[number] & { legacyPath: string } =>
+    "legacyPath" in route,
+);
 
 export type CalculatorId = (typeof CALCULATOR_ROUTES)[number]["id"];
 
@@ -55,7 +68,8 @@ export function isKnownCalculatorPath(
 ): boolean {
   const route = CALCULATOR_ROUTES.find((entry) => entry.id === calculatorId);
   if (!route) return false;
-  return path === route.path || path === route.legacyPath;
+  if (path === route.path) return true;
+  return "legacyPath" in route && path === route.legacyPath;
 }
 
 /**
@@ -70,7 +84,9 @@ export function canonicalCalculatorPath(path: string): string {
   const pathname = path.slice(0, splitAt);
   const suffix = path.slice(splitAt);
   const route = CALCULATOR_ROUTES.find(
-    (entry) => entry.legacyPath === pathname || entry.path === pathname,
+    (entry) =>
+      entry.path === pathname ||
+      ("legacyPath" in entry && entry.legacyPath === pathname),
   );
   return route ? `${route.path}${suffix}` : path;
 }

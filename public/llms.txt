@@ -1,6 +1,6 @@
 # Codewire
 
-> Codewire is a field reference web app (PWA) for electricians that combines the five most-used National Electrical Code (NEC) calculators into one fast, offline, mobile-first tool. It replaces juggling several separate apps and a paper code book on the job, and gives an instant pass/fail against the code.
+> Codewire is a field reference web app (PWA) for electricians that combines seven National Electrical Code (NEC) calculators into one fast, offline, mobile-first tool. It replaces juggling several separate apps and a paper code book on the job, and gives an instant pass/fail against the code.
 
 Site: https://codewire.tools
 
@@ -10,6 +10,8 @@ Site: https://codewire.tools
 - **Conduit Bending** — offsets, three- and four-point saddles, and 90° stub-ups (geometry). https://codewire.tools/conduit-bending-calculator
 - **Box Fill** — required cubic inches versus box volume. NEC 314.16. https://codewire.tools/box-fill-calculator
 - **Wire Ampacity** — allowable ampacity with ambient-temperature and conductor-bundling derating plus termination-temperature limits. NEC 310.16, 310.15. https://codewire.tools/wire-ampacity-calculator
+- **Grounding & Bonding** — grounding electrode conductor from Table 250.66 and equipment grounding conductor from Table 250.122, including electrode caps and 250.122(B) upsizing. https://codewire.tools/grounding-bonding-calculator
+- **Breaker & Wire Sizing** — minimum ampacity from 210.20(A)/215.3, standard OCPD from 240.6(A), and wire size from 310.16, 110.14(C), and 240.4. https://codewire.tools/breaker-sizing-calculator
 
 ## Guides
 - Voltage drop guide: https://codewire.tools/voltage-drop-guide
@@ -27,7 +29,7 @@ Site: https://codewire.tools
 - Audience: licensed electricians and apprentices.
 
 ## Pricing
-- Free: all five calculators, up to 2 saved jobs on-device.
+- Free: all seven calculators, up to 2 saved jobs on-device.
 - Codewire Pro: $6/month or $45/year (about 38% off). Eligible first-time subscribers receive a 7-day trial. Adds unlimited jobs, cloud sync across signed-in devices, and a printable PDF job report. The free plan keeps 2 jobs on the device and does not include the report.
 
 ## Important

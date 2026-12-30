@@ -16,6 +16,8 @@
     { "source": "/conduit-bending-calculator", "destination": "/conduit-bending-calculator.html" },
     { "source": "/box-fill-calculator", "destination": "/box-fill-calculator.html" },
     { "source": "/wire-ampacity-calculator", "destination": "/wire-ampacity-calculator.html" },
+    { "source": "/grounding-bonding-calculator", "destination": "/grounding-bonding-calculator.html" },
+    { "source": "/breaker-sizing-calculator", "destination": "/breaker-sizing-calculator.html" },
     { "source": "/about", "destination": "/about.html" },
     { "source": "/upgrade", "destination": "/upgrade.html" },
     { "source": "/voltage-drop-guide", "destination": "/voltage-drop-guide.html" },

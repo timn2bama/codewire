@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "packageManager": "npm@11.19.1",
   "type": "module",
-  "description": "Codewire — five NEC code calculators for electricians, in one fast offline app.",
+  "description": "Codewire — seven NEC code calculators for electricians, in one fast offline app.",
   "scripts": {
     "dev": "vite",
     "check:api-boundary": "node scripts/check-api-boundary.mjs",

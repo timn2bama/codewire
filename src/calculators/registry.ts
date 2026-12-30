@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import { Activity, Cable, Box, Spline, Gauge } from "lucide-react";
+import { Activity, Cable, Box, Spline, Gauge, Unplug, ToggleLeft } from "lucide-react";
 import { calculatorPath } from "../lib/calculatorRoutes";
 
 export interface CalculatorMeta {
@@ -59,5 +59,38 @@ export const CALCULATORS: CalculatorMeta[] = [
     code: "Geometry",
     icon: Spline,
     keywords: ["bending", "offset", "saddle", "stub", "90", "multiplier"],
+  },
+  {
+    id: "grounding-bonding",
+    title: "Grounding & Bonding",
+    path: calculatorPath("grounding-bonding"),
+    blurb: "GEC and EGC size from Tables 250.66 and 250.122",
+    code: "250.66 / 250.122",
+    icon: Unplug,
+    keywords: [
+      "grounding",
+      "bonding",
+      "gec",
+      "egc",
+      "ground rod",
+      "250.66",
+      "250.122",
+    ],
+  },
+  {
+    id: "breaker-sizing",
+    title: "Breaker & Wire Sizing",
+    path: calculatorPath("breaker-sizing"),
+    blurb: "Standard breaker and minimum wire from the load",
+    code: "240.6 / 310.16",
+    icon: ToggleLeft,
+    keywords: [
+      "breaker",
+      "ocpd",
+      "wire size",
+      "240.6",
+      "continuous load",
+      "125%",
+    ],
   },
 ];

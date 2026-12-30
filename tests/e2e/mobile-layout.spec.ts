@@ -32,6 +32,8 @@ const CALCULATORS = [
   "/wire-ampacity-calculator",
   "/box-fill-calculator",
   "/conduit-bending-calculator",
+  "/grounding-bonding-calculator",
+  "/breaker-sizing-calculator",
 ] as const;
 
 // 24 px is the WCAG 2.2 "Target Size (Minimum)" guidance and the floor the
