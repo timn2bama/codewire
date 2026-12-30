@@ -7,7 +7,7 @@ const HOME_METADATA = {
   path: "/",
   title: "Codewire — NEC Field Calculators for Electricians",
   description:
-    "Five NEC calculators in one fast, offline app for electricians: voltage drop, conduit fill, conduit bending, box fill, and wire ampacity. Instant pass/fail to the National Electrical Code.",
+    "Seven NEC calculators in one fast, offline app for electricians: voltage drop, conduit fill, conduit bending, box fill, wire ampacity, grounding and bonding, and breaker sizing. Instant pass/fail to the National Electrical Code.",
 };
 
 type RouteMetadataEntry = typeof HOME_METADATA;

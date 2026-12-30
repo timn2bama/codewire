@@ -39,7 +39,7 @@ export default defineConfig({
         name: "Codewire — NEC Field Calculators",
         short_name: "Codewire",
         description:
-          "Voltage drop, conduit fill, conduit bending, box fill, and wire ampacity in one offline app.",
+          "Voltage drop, conduit fill, conduit bending, box fill, wire ampacity, grounding, and breaker sizing in one offline app.",
         theme_color: "#0f172a",
         background_color: "#0f172a",
         display: "standalone",

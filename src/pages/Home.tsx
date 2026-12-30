@@ -115,7 +115,7 @@ export default function Home() {
           Hand the calculations to the inspector
         </h2>
         <p className="mt-2 text-sm leading-relaxed text-slate-300">
-          The five calculators stay free and work offline.{" "}
+          The seven calculators stay free and work offline.{" "}
           <strong>Codewire Pro</strong> is $6/mo or $45/yr when the job needs a
           record you can leave behind.
         </p>
@@ -184,6 +184,14 @@ export default function Home() {
         {" · "}
         <Link to="/wire-ampacity-calculator" className="inline-flex min-h-6 items-center text-slate-400 hover:text-brand">
           wire ampacity calculator
+        </Link>
+        {" · "}
+        <Link to="/grounding-bonding-calculator" className="inline-flex min-h-6 items-center text-slate-400 hover:text-brand">
+          grounding and bonding calculator
+        </Link>
+        {" · "}
+        <Link to="/breaker-sizing-calculator" className="inline-flex min-h-6 items-center text-slate-400 hover:text-brand">
+          breaker sizing calculator
         </Link>
       </div>
 

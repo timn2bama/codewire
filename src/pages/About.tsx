@@ -31,6 +31,10 @@ const WHAT: Record<string, string> = {
     "Code says how much can go in a junction box of a given size. Counts your wires and devices, says fits or not.",
   "conduit-bending":
     "Pure geometry: where to mark a pipe so a bend clears an obstacle — replaces trig done by hand.",
+  "grounding-bonding":
+    "Sizes the grounding electrode conductor from the service wires, and the equipment ground from the breaker.",
+  "breaker-sizing":
+    "Turns a continuous and noncontinuous load into a standard breaker and the smallest wire that can carry it.",
 };
 
 export default function About() {
@@ -48,7 +52,7 @@ export default function About() {
       </header>
 
       <p className="text-slate-300">
-        Codewire is a set of <strong>five calculators</strong> for electricians.
+        Codewire is a set of <strong>seven calculators</strong> for electricians.
         It replaces a paper code book and several separate apps, giving instant,
         code-compliant answers on the job. It's a calculator — not a measuring
         tool.
@@ -80,7 +84,7 @@ export default function About() {
       </div>
 
       <h2 className="mb-3 mt-7 text-sm font-semibold uppercase tracking-wide text-slate-400">
-        The five calculators
+        The seven calculators
       </h2>
       <div className="space-y-2">
         {CALCULATORS.map((c) => {

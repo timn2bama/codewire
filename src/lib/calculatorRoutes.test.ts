@@ -8,12 +8,19 @@ import {
 
 describe("calculator routes", () => {
   it("gives each calculator one canonical keyword URL and one legacy alias", () => {
-    expect(CALCULATOR_ROUTES.map((route) => [route.legacyPath, route.path])).toEqual([
+    expect(
+      CALCULATOR_ROUTES.map((route) => [
+        "legacyPath" in route ? route.legacyPath : null,
+        route.path,
+      ]),
+    ).toEqual([
       ["/voltage-drop", "/voltage-drop-calculator"],
       ["/conduit-fill", "/conduit-fill-calculator"],
       ["/conduit-bending", "/conduit-bending-calculator"],
       ["/box-fill", "/box-fill-calculator"],
       ["/ampacity", "/wire-ampacity-calculator"],
+      [null, "/grounding-bonding-calculator"],
+      [null, "/breaker-sizing-calculator"],
     ]);
     expect(new Set(CALCULATOR_ROUTES.map((route) => route.path)).size).toBe(
       CALCULATOR_ROUTES.length,
@@ -23,6 +30,10 @@ describe("calculator routes", () => {
   it("stores new calculations on the canonical path", () => {
     expect(calculatorPath("ampacity")).toBe("/wire-ampacity-calculator");
     expect(calculatorPath("voltage-drop")).toBe("/voltage-drop-calculator");
+    expect(calculatorPath("grounding-bonding")).toBe(
+      "/grounding-bonding-calculator",
+    );
+    expect(calculatorPath("breaker-sizing")).toBe("/breaker-sizing-calculator");
   });
 
   it("accepts legacy and canonical paths for the matching calculator only", () => {

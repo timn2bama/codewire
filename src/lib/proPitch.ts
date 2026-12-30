@@ -38,8 +38,8 @@ export function proComparisonRows(): PlanComparisonRow[] {
   return [
     {
       feature: "NEC calculators",
-      free: "All five, offline",
-      pro: "All five, offline",
+      free: "All seven, offline",
+      pro: "All seven, offline",
     },
     {
       feature: "Saved jobs",

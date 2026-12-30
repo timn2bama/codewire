@@ -37,6 +37,18 @@ const CALCULATORS = [
     heading: "Wire Ampacity",
     question: "How does the wire ampacity calculator apply NEC 310.16?",
   },
+  {
+    path: "/grounding-bonding-calculator",
+    title: "Grounding and Bonding Calculator — NEC 250.66 and 250.122 — Codewire",
+    heading: "Grounding & Bonding",
+    question: "What is the difference between a GEC and an EGC?",
+  },
+  {
+    path: "/breaker-sizing-calculator",
+    title: "Circuit Breaker and Wire Sizing Calculator — NEC 240.6 and 310.16 — Codewire",
+    heading: "Breaker & Wire Sizing",
+    question: "Why is a 40 A continuous load a 50 A circuit?",
+  },
 ] as const;
 
 test("prerenders canonical calculator HTML and skips the legacy files", () => {
@@ -52,17 +64,21 @@ test("prerenders canonical calculator HTML and skips the legacy files", () => {
     expect(html, file).toContain("<table>");
     expect(html, file).toContain("Worked example");
     expect(html, file).toContain("Common mistakes");
-    expect(existsSync(`dist${calculator.legacy}.html`), calculator.legacy).toBe(
-      false,
-    );
+    if ("legacy" in calculator) {
+      expect(existsSync(`dist${calculator.legacy}.html`), calculator.legacy).toBe(
+        false,
+      );
+    }
   }
 
   const sitemap = readFileSync("dist/sitemap.xml", "utf8");
   for (const calculator of CALCULATORS) {
     expect(sitemap).toContain(`https://codewire.tools${calculator.path}`);
-    expect(sitemap).not.toContain(
-      `<loc>https://codewire.tools${calculator.legacy}</loc>`,
-    );
+    if ("legacy" in calculator) {
+      expect(sitemap).not.toContain(
+        `<loc>https://codewire.tools${calculator.legacy}</loc>`,
+      );
+    }
   }
   expect(sitemap).toContain("https://codewire.tools/wire-size-chart");
 });

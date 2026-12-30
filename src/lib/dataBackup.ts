@@ -20,6 +20,7 @@ import {
 } from "./nec/2023/insulationAreas";
 import { BOX_FILL_SIZES } from "./nec/2023/boxFill";
 import { WIRE_SIZES } from "./nec/types";
+import { GROUND_RING_SIZES, GROUNDING_SIZES } from "./nec/2023/grounding";
 
 export const BACKUP_FORMAT = "codewire-backup";
 export const BACKUP_VERSION = 1;
@@ -215,6 +216,87 @@ export function parseCalculatorState(
         `${field}.terminationRating`,
       ),
       load: numberOrBlank(state.load, `${field}.load`),
+    };
+  }
+
+  if (calculatorId === "grounding-bonding") {
+    const sizes = GROUNDING_SIZES.filter(
+      (size) => size !== "18" && size !== "16",
+    );
+    return {
+      mode: choice(state.mode, ["gec", "egc"], `${field}.mode`),
+      serviceMaterial: choice(
+        state.serviceMaterial,
+        ["cu", "al"],
+        `${field}.serviceMaterial`,
+      ),
+      serviceSize: choice(state.serviceSize, sizes, `${field}.serviceSize`),
+      parallelSets: numberOrBlank(state.parallelSets, `${field}.parallelSets`),
+      gecMaterial: choice(state.gecMaterial, ["cu", "al"], `${field}.gecMaterial`),
+      electrode: choice(
+        state.electrode,
+        [
+          "water-pipe",
+          "building-steel",
+          "rod-pipe-plate",
+          "concrete-encased",
+          "ground-ring",
+          "other",
+        ],
+        `${field}.electrode`,
+      ),
+      soleConnection: choice(
+        state.soleConnection,
+        ["yes", "no"],
+        `${field}.soleConnection`,
+      ),
+      ringSize: choice(state.ringSize, GROUND_RING_SIZES, `${field}.ringSize`),
+      ocpdAmps: numberOrBlank(state.ocpdAmps, `${field}.ocpdAmps`),
+      egcMaterial: choice(state.egcMaterial, ["cu", "al"], `${field}.egcMaterial`),
+      ungroundedMaterial: choice(
+        state.ungroundedMaterial,
+        ["cu", "al"],
+        `${field}.ungroundedMaterial`,
+      ),
+      minimumUngroundedSize: choice(
+        state.minimumUngroundedSize,
+        sizes,
+        `${field}.minimumUngroundedSize`,
+      ),
+      installedUngroundedSize: choice(
+        state.installedUngroundedSize,
+        sizes,
+        `${field}.installedUngroundedSize`,
+      ),
+    };
+  }
+
+  if (calculatorId === "breaker-sizing") {
+    return {
+      loadUnit: choice(state.loadUnit, ["amps", "watts"], `${field}.loadUnit`),
+      continuous: numberOrBlank(state.continuous, `${field}.continuous`),
+      noncontinuous: numberOrBlank(
+        state.noncontinuous,
+        `${field}.noncontinuous`,
+      ),
+      voltage: numberOrBlank(state.voltage, `${field}.voltage`),
+      phase: choice(state.phase, ["single", "three"], `${field}.phase`),
+      material: choice(state.material, ["cu", "al"], `${field}.material`),
+      terminationRating: choice(
+        state.terminationRating,
+        [60, 75],
+        `${field}.terminationRating`,
+      ),
+      ambientC: numberOrBlank(state.ambientC, `${field}.ambientC`),
+      currentCarrying: numberOrBlank(
+        state.currentCarrying,
+        `${field}.currentCarrying`,
+      ),
+      multioutlet: choice(
+        state.multioutlet,
+        ["yes", "no"],
+        `${field}.multioutlet`,
+      ),
     };
   }
 

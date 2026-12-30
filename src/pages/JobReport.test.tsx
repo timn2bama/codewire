@@ -103,6 +103,36 @@ describe("JobReport Pro gate", () => {
     expect(text).not.toMatch(/export pdf \(pro\)/i);
   });
 
+  it("prints grounding and breaker calculations saved on a job", () => {
+    mocks.subscription.isPro = true;
+    mocks.calcs = [
+      {
+        ...calc,
+        id: "calc_gec",
+        calculatorId: "grounding-bonding",
+        path: "/grounding-bonding-calculator",
+        title: "Service GEC",
+        summary: "GEC · CU 500 kcmil × 1",
+        result: "6 AWG",
+      },
+      {
+        ...calc,
+        id: "calc_breaker",
+        calculatorId: "breaker-sizing",
+        path: "/breaker-sizing-calculator",
+        title: "EV charger",
+        summary: "50.0 A min · CU · 60°C",
+        result: "50 A · 6 AWG",
+      },
+    ];
+
+    const text = visibleText(renderToStaticMarkup(<JobReport />));
+    expect(text).toContain("Service GEC");
+    expect(text).toContain("6 AWG");
+    expect(text).toContain("EV charger");
+    expect(text).toContain("50 A · 6 AWG");
+  });
+
   it("keeps a missing job on the jobs list", () => {
     mocks.jobId = "missing";
 

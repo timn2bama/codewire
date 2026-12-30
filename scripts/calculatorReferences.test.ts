@@ -34,6 +34,14 @@ const REQUIRED: Record<
     tables: ["Offset multiplier", "saddle", "stub-up"],
     phrases: ["358.26", "15°", "Worked example", "Common mistakes"],
   },
+  "grounding-bonding": {
+    tables: ["Table 250.66", "Table 250.122"],
+    phrases: ["250.66(A)", "250.122(B)", "Worked example", "Common mistakes"],
+  },
+  "breaker-sizing": {
+    tables: ["240.6(A)", "240.4(D)", "quick reference"],
+    phrases: ["210.20(A)", "110.14(C)", "240.4(B)", "240.4(C)", "Worked example", "Common mistakes"],
+  },
 };
 
 describe("calculator reference pages", () => {

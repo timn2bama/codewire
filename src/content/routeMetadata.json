@@ -25,9 +25,19 @@
     "description": "Wire ampacity calculator for NEC Table 310.16 with 310.15 temperature and bundling adjustments, 110.14(C) termination limits, and 240.4(D) small-conductor caps."
   },
   {
+    "path": "/grounding-bonding-calculator",
+    "title": "Grounding and Bonding Calculator — NEC 250.66 and 250.122 — Codewire",
+    "description": "Grounding and bonding calculator for NEC 2023 Table 250.66 grounding electrode conductors and Table 250.122 equipment grounding conductors, including parallel sets, electrode caps, and 250.122(B) upsizing."
+  },
+  {
+    "path": "/breaker-sizing-calculator",
+    "title": "Circuit Breaker and Wire Sizing Calculator — NEC 240.6 and 310.16 — Codewire",
+    "description": "Circuit breaker and wire sizing calculator for NEC 2023. Apply the 125 percent continuous-load factor, Table 240.6(A) standard ratings, Table 310.16, 110.14(C) terminations, and 240.4(D)/(B)/(C)."
+  },
+  {
     "path": "/about",
     "title": "What is Codewire? NEC Calculators for Electricians",
-    "description": "Codewire is a fast, offline app that puts five NEC calculators in one place for electricians: voltage drop, conduit fill, conduit bending, box fill and wire ampacity."
+    "description": "Codewire is a fast, offline app that puts seven NEC calculators in one place for electricians: voltage drop, conduit fill, conduit bending, box fill, wire ampacity, grounding and bonding, and breaker sizing."
   },
   {
     "path": "/upgrade",

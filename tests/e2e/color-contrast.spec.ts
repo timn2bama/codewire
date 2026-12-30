@@ -130,6 +130,7 @@ const SCAN = `(() => {
 })()`;
 
 test("every route meets WCAG AA text contrast", async ({ page }) => {
+  test.setTimeout(60_000);
   const failures: ContrastFailure[] = [];
 
   for (const route of ROUTES) {

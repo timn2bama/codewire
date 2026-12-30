@@ -1,6 +1,6 @@
 # Codewire
 
-**Five NEC code calculators for electricians, in one fast, offline app.**
+**Seven NEC code calculators for electricians, in one fast, offline app.**
 
 Codewire is a Progressive Web App that runs the everyday National Electrical Code (NEC 2023) math electricians do in the field — no signal required. Open it once and it works offline, on the truck, in the basement, anywhere.
 
@@ -13,6 +13,8 @@ Codewire is a Progressive Web App that runs the everyday National Electrical Cod
 | **Wire Ampacity** | Derated ampacity & minimum conductor size | 310.16 / 310.15 |
 | **Box Fill** | Cubic inches required vs. box volume | 314.16 |
 | **Conduit Bending** | Offsets, saddles & 90° stub-ups | Geometry |
+| **Grounding & Bonding** | GEC and EGC size | 250.66 / 250.122 |
+| **Breaker & Wire Sizing** | Standard breaker and minimum wire | 240.6 / 310.16 |
 
 ## Why it's trustworthy
 

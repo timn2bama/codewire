@@ -55,6 +55,8 @@ describe("canonical internal links", () => {
       "/conduit-bending-calculator",
       "/box-fill-calculator",
       "/wire-ampacity-calculator",
+      "/grounding-bonding-calculator",
+      "/breaker-sizing-calculator",
     ]) {
       expect(llms).toContain(`https://codewire.tools${path}`);
       expect(sitemap).toContain(`https://codewire.tools${path}`);
