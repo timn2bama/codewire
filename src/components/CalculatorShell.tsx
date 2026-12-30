@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { ChevronLeft, Bookmark, Check } from "lucide-react";
 import { EDITION } from "../lib/nec/2023";
 import { SaveCalcSheet, type SaveData } from "./SaveCalcSheet";
+import { PdfReportTeaser } from "./PdfReportTeaser";
 
 interface Props {
   title: string;
@@ -32,7 +33,11 @@ export function CalculatorShell({
   }, [justSaved]);
 
   return (
-    <div className="mx-auto min-h-screen max-w-2xl px-4 pb-28 pt-4">
+    <div
+      className={`mx-auto min-h-screen max-w-2xl px-4 pt-4 ${
+        saveData ? "pb-36" : "pb-28"
+      }`}
+    >
       <header className="mb-4 flex items-center gap-2">
         <Link
           to="/"
@@ -72,7 +77,10 @@ export function CalculatorShell({
         className="fixed inset-x-0 bottom-0 border-t border-slate-800 bg-slate-900/95 backdrop-blur"
         data-testid="calc-result"
       >
-        <div className="mx-auto max-w-2xl px-4 py-3">{result}</div>
+        <div className="mx-auto max-w-2xl px-4 py-3">
+          {result}
+          {saveData && <PdfReportTeaser />}
+        </div>
       </div>
 
       {sheetOpen && saveData && (

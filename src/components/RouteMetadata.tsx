@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
+import { isAppInternalPath, robotsContentForPath } from "../lib/robotsMeta";
 
 const SITE = "https://codewire.tools";
 const HOME_METADATA = {
@@ -50,14 +51,13 @@ export function RouteMetadata() {
       const robots = document.querySelector<HTMLMetaElement>(
         'meta[name="robots"]',
       );
-      const isJobRoute = /^\/jobs\/[^/]+(?:\/report)?$/.test(pathname);
-      if (!metadata && !isJobRoute) {
-        document.title = "Page not found — Codewire";
-        if (robots) robots.content = "noindex, nofollow";
-        return;
-      }
+      const isPrivate = isAppInternalPath(pathname);
       if (robots) {
-        robots.content = isJobRoute ? "noindex, nofollow" : "index, follow";
+        robots.content = robotsContentForPath(pathname, Boolean(metadata));
+      }
+      if (!metadata && !isPrivate) {
+        document.title = "Page not found — Codewire";
+        return;
       }
       if (!metadata) return;
 

@@ -5,6 +5,7 @@ import Home from "./pages/Home";
 import { CloudSyncManager } from "./components/CloudSyncManager";
 import { RouteMetadata } from "./components/RouteMetadata";
 import { RouteErrorBoundary } from "./components/RouteErrorBoundary";
+import { InstallPrompt } from "./components/InstallPrompt";
 import { RequireAuth } from "./components/RequireAuth";
 import { Analytics } from "@vercel/analytics/react";
 import { useAuth } from "./lib/auth";
@@ -98,6 +99,7 @@ export default function App() {
       <Analytics />
       <RouteMetadata />
       <CloudSyncManager />
+      <InstallPrompt />
       {authLoading ? (
         <LoadingScreen />
       ) : (

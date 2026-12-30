@@ -1,0 +1,169 @@
+/**
+ * Capture a real Codewire Job Report preview from the same layout and NEC
+ * values the calculators save. The image is what /upgrade shows before checkout.
+ */
+import { mkdirSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { chromium } from "@playwright/test";
+import sharp from "sharp";
+import { calcVoltageDrop } from "../src/lib/calc/voltageDrop.ts";
+import { calcConduitFill } from "../src/lib/calc/conduitFill.ts";
+import { calcAmpacity } from "../src/lib/calc/ampacity.ts";
+import { calcBoxFill } from "../src/lib/calc/boxFill.ts";
+import { calcOffset } from "../src/lib/calc/conduitBending.ts";
+import { EDITION } from "../src/lib/nec/2023/index.ts";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const outDir = join(root, "public", "marketing");
+mkdirSync(outDir, { recursive: true });
+
+const voltageDrop = calcVoltageDrop({
+  phase: "single",
+  material: "cu",
+  size: "12",
+  current: 20,
+  length: 100,
+  voltage: 120,
+  sets: 1,
+});
+const conduitFill = calcConduitFill({
+  type: "EMT",
+  tradeSize: '1/2"',
+  conductors: [{ insulation: "THHN", size: "12", quantity: 3 }],
+});
+const ampacity = calcAmpacity({
+  material: "cu",
+  size: "10",
+  tempRating: 90,
+  ambientC: 30,
+  currentCarrying: 3,
+  terminationRating: 75,
+});
+const boxFill = calcBoxFill({
+  boxVolume: 18,
+  conductors: [{ size: "12", quantity: 3 }],
+  devices: 1,
+  hasClamps: true,
+  groundSize: "12",
+});
+const offset = calcOffset(6, 30);
+
+const rows = [
+  {
+    title: "Kitchen receptacle circuit",
+    summary: "1Ø CU 12 AWG · 20 A · 100 ft · 120 V",
+    result: `${voltageDrop.percentDrop.toFixed(2)}% drop (${voltageDrop.voltageDrop.toFixed(2)} V)`,
+  },
+  {
+    title: "Kitchen homerun",
+    summary: 'EMT 1/2" · 3 conductors',
+    result: `${conduitFill.fillPercent.toFixed(1)}% fill — ${conduitFill.pass ? "within code" : "over fill"}`,
+  },
+  {
+    title: "Kitchen device box",
+    summary: "18 in³ box · 3 conductors · 1 device(s)",
+    result: `${boxFill.requiredVolume.toFixed(2)} in³ required — ${boxFill.pass ? "fits" : "too small"}`,
+  },
+  {
+    title: "Range feeder",
+    summary: "CU 10 AWG @90°C · 30°C ambient · 3 cond",
+    result: `${Math.floor(Number((ampacity.ampacity * 10).toFixed(6))) / 10} A usable`,
+  },
+  {
+    title: "Island offset",
+    summary: 'Offset · 6.00" @ 30°',
+    result: `${offset.distanceBetweenMarks.toFixed(2)}" between marks · ${offset.shrink.toFixed(2)}" shrink`,
+  },
+];
+
+const tableRows = rows
+  .map(
+    (row) => `<tr>
+      <td class="item">${row.title}</td>
+      <td class="inputs">${row.summary}</td>
+      <td class="result">${row.result}</td>
+    </tr>`,
+  )
+  .join("");
+
+const html = `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Codewire — Job Report</title>
+    <style>
+      html, body { margin: 0; background: #fff; color: #0f172a; font-family: ui-sans-serif, system-ui, sans-serif; }
+      .page { width: 720px; padding: 28px 32px 32px; box-sizing: border-box; }
+      .head { display: flex; align-items: baseline; justify-content: space-between; border-bottom: 1px solid #cbd5e1; padding-bottom: 12px; margin-bottom: 20px; }
+      h1 { font-size: 24px; margin: 0; }
+      .edition { font-size: 14px; color: #64748b; }
+      h2 { font-size: 20px; margin: 0 0 4px; }
+      .job-number { margin-left: 8px; font-size: 16px; font-weight: 400; color: #64748b; }
+      .meta { margin: 0; color: #475569; }
+      .notes { margin: 6px 0 0; font-size: 14px; color: #475569; }
+      h3 { margin: 24px 0 8px; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: #64748b; }
+      table { width: 100%; border-collapse: collapse; font-size: 14px; }
+      th { text-align: left; color: #64748b; font-weight: 600; padding: 8px 8px 8px 0; border-bottom: 1px solid #cbd5e1; }
+      td { padding: 8px 8px 8px 0; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
+      .item { font-weight: 600; }
+      .inputs { color: #475569; }
+      .result { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+      .disclaimer { margin-top: 28px; padding-top: 12px; border-top: 1px solid #e2e8f0; font-size: 12px; color: #64748b; }
+    </style>
+  </head>
+  <body>
+    <div class="page" id="report">
+      <div class="head">
+        <h1>Codewire — Job Report</h1>
+        <span class="edition">${EDITION.code}</span>
+      </div>
+      <h2>Kitchen remodel<span class="job-number">#1042</span></h2>
+      <p class="meta">1842 Oak Street · Austin, TX · 78704</p>
+      <p class="meta">512-555-0148</p>
+      <p class="notes">Inspector walkthrough Friday. Verify 3% branch-circuit drop.</p>
+      <h3>Calculations (${rows.length})</h3>
+      <table>
+        <thead>
+          <tr><th>Item</th><th>Inputs</th><th>Result</th></tr>
+        </thead>
+        <tbody>${tableRows}</tbody>
+      </table>
+      <p class="disclaimer">Generated by Codewire. ${EDITION.note} Field aid only — not a substitute for the code book or a licensed inspection.</p>
+    </div>
+  </body>
+</html>`;
+
+const browser = await chromium.launch();
+const page = await browser.newPage({
+  viewport: { width: 720, height: 980 },
+  deviceScaleFactor: 2,
+});
+await page.setContent(html, { waitUntil: "load" });
+const report = page.locator("#report");
+const png = await report.screenshot({ type: "png" });
+await browser.close();
+
+const image = sharp(png);
+const metadata = await image.metadata();
+const webpPath = join(outDir, "job-report-preview.webp");
+const pngPath = join(outDir, "job-report-preview.png");
+await sharp(png).webp({ quality: 82 }).toFile(webpPath);
+await sharp(png).png({ compressionLevel: 9 }).toFile(pngPath);
+
+writeFileSync(
+  join(outDir, "job-report-preview.json"),
+  JSON.stringify(
+    {
+      width: metadata.width,
+      height: metadata.height,
+      rows,
+    },
+    null,
+    2,
+  ) + "\n",
+);
+
+console.log(
+  `wrote job report preview ${metadata.width}x${metadata.height} to public/marketing/`,
+);
