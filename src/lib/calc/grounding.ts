@@ -1,8 +1,10 @@
 import {
   circularMilsOf,
+  compareGroundingSize,
   CONCRETE_ENCASED_CAP_COPPER,
   egcFromTable250_122,
   gecFromTable250_66,
+  GROUND_RING_MIN_SIZE,
   groundingSizeLabel,
   largerGroundingSize,
   ROD_PIPE_PLATE_CAP,
@@ -137,8 +139,17 @@ export function calcGec(input: GecInput): GecResult | null {
     }
   }
 
+  if (input.electrode === "ground-ring" && input.gecMaterial === "al") {
+    notes.push(
+      "250.64(A) keeps an aluminum grounding electrode conductor out of contact with earth. A ground ring is a bare copper electrode, so use copper for the connection to the ring.",
+    );
+  }
+
   if (input.soleConnection && input.electrode === "ground-ring") {
     if (!input.ringSize) return null;
+    if (compareGroundingSize(input.ringSize, GROUND_RING_MIN_SIZE) < 0) {
+      return null;
+    }
     if (circularMilsOf(size) > circularMilsOf(input.ringSize)) {
       size = input.ringSize;
       capApplied = "250.66(C)";
@@ -173,6 +184,9 @@ export function calcEgc(input: EgcInput): EgcResult | null {
     `Table 250.122 sizes the equipment grounding conductor from the overcurrent device ahead of the circuit, not from the load. A ${input.ocpdAmps} A device uses the ${row.ocpdAmps} A "not exceeding" row.`,
   ];
 
+  const ungroundedLabel =
+    input.ungroundedMaterial === "cu" ? "copper" : "aluminum";
+  const egcLabel = input.egcMaterial === "cu" ? "copper" : "aluminum";
   const minCm = circularMilsOf(input.minimumUngroundedSize);
   const installedCm = circularMilsOf(input.installedUngroundedSize);
   let requiredCm = circularMilsOf(tableSize);
@@ -186,7 +200,7 @@ export function calcEgc(input: EgcInput): EgcResult | null {
     if (!upsized) return null;
     size = largerGroundingSize(tableSize, upsized);
     notes.push(
-      `250.122(B): ungrounded conductors increased from ${groundingSizeLabel(input.minimumUngroundedSize)} to ${groundingSizeLabel(input.installedUngroundedSize)} (${(installedCm / minCm).toFixed(3)}× circular mils). The equipment grounding conductor increases in the same proportion, to at least ${Math.ceil(requiredCm).toLocaleString("en-US")} circular mils.`,
+      `250.122(B): ${ungroundedLabel} ungrounded conductors increased from ${groundingSizeLabel(input.minimumUngroundedSize)} to ${groundingSizeLabel(input.installedUngroundedSize)} (${(installedCm / minCm).toFixed(3)}× circular mils). The ${egcLabel} equipment grounding conductor increases in the same proportion, to at least ${Math.ceil(requiredCm).toLocaleString("en-US")} circular mils.`,
     );
   } else if (installedCm < minCm) {
     notes.push(
@@ -195,11 +209,20 @@ export function calcEgc(input: EgcInput): EgcResult | null {
   }
 
   // 250.122(A): the EGC is not required to be larger than the circuit
-  // conductors supplying the equipment.
-  if (circularMilsOf(size) > installedCm) {
-    size = input.installedUngroundedSize;
+  // conductors supplying the equipment. Apply the same-size cap only when
+  // the EGC and the ungrounded conductors are the same material. Table
+  // 250.122 already lists a larger aluminum EGC than the copper ungrounded
+  // conductor on many circuits, so a cross-material size cap undersizes it.
+  if (input.egcMaterial === input.ungroundedMaterial) {
+    if (circularMilsOf(size) > installedCm) {
+      size = input.installedUngroundedSize;
+      notes.push(
+        `250.122(A): the ${egcLabel} equipment grounding conductor is not required to be larger than the ${ungroundedLabel} ungrounded circuit conductors (${groundingSizeLabel(input.installedUngroundedSize)}).`,
+      );
+    }
+  } else {
     notes.push(
-      `250.122(A): the equipment grounding conductor is not required to be larger than the ungrounded circuit conductors (${groundingSizeLabel(input.installedUngroundedSize)}).`,
+      `The equipment grounding conductor is ${egcLabel} and the ungrounded conductors are ${ungroundedLabel}. 250.122(A) is a same-material size comparison, so this calculator does not cap the ${egcLabel} equipment grounding conductor to the ${ungroundedLabel} ungrounded size. Keep the Table 250.122 ${egcLabel} size, including any 250.122(B) increase.`,
     );
   }
 

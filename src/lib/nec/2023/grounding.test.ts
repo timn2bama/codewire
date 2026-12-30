@@ -23,6 +23,18 @@ describe("NEC 2023 Table 250.66", () => {
     ]);
   });
 
+  it("uses 1,100,000 circular mils as the Table 250.66 copper boundary", () => {
+    expect(GROUNDING_CIRCULAR_MILS["1100"]).toBe(1_100_000);
+    expect(table250_66Row("cu", 1_100_000).copperLabel).toBe(
+      "Over 600 kcmil through 1100 kcmil",
+    );
+    expect(gecFromTable250_66("cu", "cu", 1_100_000)).toBe("2/0");
+    expect(gecFromTable250_66("cu", "al", 1_100_000)).toBe("4/0");
+    expect(table250_66Row("cu", 1_100_001).copperLabel).toBe("Over 1100 kcmil");
+    expect(gecFromTable250_66("cu", "cu", 1_100_001)).toBe("3/0");
+    expect(gecFromTable250_66("cu", "al", 1_100_001)).toBe("250");
+  });
+
   it.each([
     ["cu", "2", "8", "6"],
     ["cu", "1", "6", "4"],

@@ -12,6 +12,7 @@ import { calculatorPath } from "../../lib/calculatorRoutes";
 import { useLoadSavedState } from "../../lib/useLoadSavedState";
 import { calcEgc, calcGec, type ElectrodeKind } from "../../lib/calc/grounding";
 import {
+  GROUND_RING_SIZES,
   GROUNDING_SIZES,
   groundingSizeLabel,
   type GroundingSize,
@@ -72,12 +73,10 @@ const sizeOptions = SERVICE_SIZES.map((size) => ({
   value: size,
   label: groundingSizeLabel(size),
 }));
-const ringOptions = GROUNDING_SIZES.filter((size) => size !== "18" && size !== "16").map(
-  (size) => ({
-    value: size,
-    label: groundingSizeLabel(size),
-  }),
-);
+const ringOptions = GROUND_RING_SIZES.map((size) => ({
+  value: size,
+  label: groundingSizeLabel(size),
+}));
 
 function reviveState(raw: unknown): State {
   const value = (raw ?? {}) as Partial<State>;
@@ -97,7 +96,7 @@ function reviveState(raw: unknown): State {
       yesNo,
       DEFAULT.soleConnection,
     ),
-    ringSize: listedValue(value.ringSize, GROUNDING_SIZES, DEFAULT.ringSize),
+    ringSize: listedValue(value.ringSize, GROUND_RING_SIZES, DEFAULT.ringSize),
     ocpdAmps: value.ocpdAmps ?? DEFAULT.ocpdAmps,
     egcMaterial: listedValue(value.egcMaterial, materials, DEFAULT.egcMaterial),
     ungroundedMaterial: listedValue(
@@ -160,7 +159,17 @@ export default function GroundingBondingPage() {
         })
       : null;
 
-  const invalid = s.mode === "gec" ? parallelInvalid || !gec : ocpdInvalid || !egc;
+  const ringInvalid =
+    s.mode === "gec" &&
+    s.electrode === "ground-ring" &&
+    s.soleConnection === "yes" &&
+    !GROUND_RING_SIZES.includes(s.ringSize);
+  const egcUpsizingExceeded =
+    s.mode === "egc" && !ocpdInvalid && egc === null;
+  const invalid =
+    s.mode === "gec"
+      ? parallelInvalid || ringInvalid || !gec
+      : ocpdInvalid || !egc;
   const primary =
     s.mode === "gec"
       ? gec
@@ -196,8 +205,14 @@ export default function GroundingBondingPage() {
             role="status"
           >
             {s.mode === "gec"
-              ? "Enter a whole number of parallel sets (1 or more)."
-              : "Enter an overcurrent rating from 1 A through 6000 A."}
+              ? ringInvalid
+                ? "A ground ring conductor must be bare copper, 2 AWG or larger."
+                : "Enter a whole number of parallel sets (1 or more)."
+              : ocpdInvalid
+                ? "Enter an overcurrent rating from 1 A through 6000 A."
+                : egcUpsizingExceeded
+                  ? "The upsized equipment grounding conductor exceeds standard 2000 kcmil single-conductor sizing. Use parallel equipment grounding conductors."
+                  : "Enter an overcurrent rating from 1 A through 6000 A."}
           </div>
         ) : (
           <ResultCard
@@ -311,6 +326,13 @@ export default function GroundingBondingPage() {
               options={ringOptions}
               onChange={(v) => set("ringSize", v)}
             />
+          )}
+          {s.electrode === "ground-ring" && (
+            <p className="text-xs leading-5 text-slate-400">
+              NEC 250.52(A)(4) requires a ground ring of bare copper not smaller
+              than 2 AWG. 250.64(A) keeps an aluminum grounding electrode
+              conductor out of contact with earth.
+            </p>
           )}
         </>
       ) : (

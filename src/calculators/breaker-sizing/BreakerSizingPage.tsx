@@ -250,6 +250,11 @@ export default function BreakerSizingPage() {
         ]}
         onChange={(v) => set("terminationRating", Number(v) as TerminationChoice)}
       />
+      <p className="text-xs leading-5 text-slate-400">
+        Ambient and bundling derating starts from the 90 °C column of Table
+        310.16. The termination rating still caps usable ampacity under
+        110.14(C).
+      </p>
       <FieldGroup>
         <div className="grid grid-cols-2 gap-4">
           <NumberField

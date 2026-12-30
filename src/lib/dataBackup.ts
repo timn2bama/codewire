@@ -20,7 +20,7 @@ import {
 } from "./nec/2023/insulationAreas";
 import { BOX_FILL_SIZES } from "./nec/2023/boxFill";
 import { WIRE_SIZES } from "./nec/types";
-import { GROUNDING_SIZES } from "./nec/2023/grounding";
+import { GROUND_RING_SIZES, GROUNDING_SIZES } from "./nec/2023/grounding";
 
 export const BACKUP_FORMAT = "codewire-backup";
 export const BACKUP_VERSION = 1;
@@ -250,7 +250,7 @@ export function parseCalculatorState(
         ["yes", "no"],
         `${field}.soleConnection`,
       ),
-      ringSize: choice(state.ringSize, sizes, `${field}.ringSize`),
+      ringSize: choice(state.ringSize, GROUND_RING_SIZES, `${field}.ringSize`),
       ocpdAmps: numberOrBlank(state.ocpdAmps, `${field}.ocpdAmps`),
       egcMaterial: choice(state.egcMaterial, ["cu", "al"], `${field}.egcMaterial`),
       ungroundedMaterial: choice(

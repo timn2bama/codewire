@@ -54,7 +54,7 @@ export const GROUNDING_SIZES: GroundingSize[] = [
 /** Chapter 9 Table 8 circular mils, extended through 2000 kcmil. */
 export const GROUNDING_CIRCULAR_MILS: Record<GroundingSize, number> = {
   ...CIRCULAR_MILS,
-  "1100": 1_110_000,
+  "1100": 1_100_000,
   "1200": 1_200_000,
   "1250": 1_250_000,
   "1500": 1_500_000,
@@ -84,6 +84,13 @@ export function sizeForCircularMils(cm: number): GroundingSize | null {
 export function compareGroundingSize(a: GroundingSize, b: GroundingSize): number {
   return GROUNDING_CIRCULAR_MILS[a] - GROUNDING_CIRCULAR_MILS[b];
 }
+
+/** NEC 2023 250.52(A)(4): a ground ring is bare copper not smaller than 2 AWG. */
+export const GROUND_RING_MIN_SIZE: GroundingSize = "2";
+
+export const GROUND_RING_SIZES: GroundingSize[] = GROUNDING_SIZES.filter(
+  (size) => compareGroundingSize(size, GROUND_RING_MIN_SIZE) >= 0,
+);
 
 export function largerGroundingSize(
   a: GroundingSize,

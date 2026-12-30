@@ -84,6 +84,32 @@ describe("GEC calculator (Table 250.66)", () => {
     expect(result?.capApplied).toBeNull();
   });
 
+  it("warns that aluminum GECs stay out of earth on a ground ring (250.64(A))", () => {
+    const result = calcGec({
+      serviceMaterial: "cu",
+      serviceSize: "500",
+      parallelSets: 1,
+      gecMaterial: "al",
+      electrode: "ground-ring",
+      soleConnection: true,
+      ringSize: "2",
+    });
+    expect(result?.notes.some((note) => note.includes("250.64(A)"))).toBe(true);
+  });
+
+  it("rejects a ground ring smaller than 2 AWG (250.52(A)(4))", () => {
+    const result = calcGec({
+      serviceMaterial: "cu",
+      serviceSize: "500",
+      parallelSets: 1,
+      gecMaterial: "cu",
+      electrode: "ground-ring",
+      soleConnection: true,
+      ringSize: "4",
+    });
+    expect(result).toBeNull();
+  });
+
   it("caps a sole ground-ring connection at the ring conductor (250.66(C))", () => {
     const result = calcGec({
       serviceMaterial: "cu",
@@ -137,6 +163,57 @@ describe("EGC calculator (Table 250.122)", () => {
       installedUngroundedSize: "12",
     });
     expect(result?.size).toBe("12");
+  });
+
+  it("keeps a 20 A aluminum EGC at 10 AWG when the ungrounded conductors are copper", () => {
+    const result = calcEgc({
+      ocpdAmps: 20,
+      egcMaterial: "al",
+      ungroundedMaterial: "cu",
+      minimumUngroundedSize: "12",
+      installedUngroundedSize: "12",
+    });
+    expect(result?.tableSize).toBe("10");
+    expect(result?.size).toBe("10");
+    expect(
+      result?.notes.some((note) => note.includes("same-material size comparison")),
+    ).toBe(true);
+  });
+
+  it("still applies the 250.122(A) same-size cap when both conductors are aluminum", () => {
+    const result = calcEgc({
+      ocpdAmps: 20,
+      egcMaterial: "al",
+      ungroundedMaterial: "al",
+      minimumUngroundedSize: "12",
+      installedUngroundedSize: "12",
+    });
+    expect(result?.tableSize).toBe("10");
+    expect(result?.size).toBe("12");
+    expect(result?.notes.some((note) => note.includes("250.122(A)"))).toBe(true);
+  });
+
+  it("does not cap a copper EGC to a smaller aluminum ungrounded size", () => {
+    const result = calcEgc({
+      ocpdAmps: 100,
+      egcMaterial: "cu",
+      ungroundedMaterial: "al",
+      minimumUngroundedSize: "10",
+      installedUngroundedSize: "10",
+    });
+    expect(result?.tableSize).toBe("8");
+    expect(result?.size).toBe("8");
+  });
+
+  it("returns null when 250.122(B) upsizing exceeds 2000 kcmil", () => {
+    const result = calcEgc({
+      ocpdAmps: 6000,
+      egcMaterial: "al",
+      ungroundedMaterial: "al",
+      minimumUngroundedSize: "12",
+      installedUngroundedSize: "2000",
+    });
+    expect(result).toBeNull();
   });
 
   it("uses the 60 A row for a 30 A device", () => {
