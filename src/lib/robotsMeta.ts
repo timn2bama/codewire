@@ -1,6 +1,7 @@
 /**
  * Paths that belong to the signed-in / on-device app, not the public marketing
- * site. Crawlers are kept out with robots.txt Disallow plus a noindex meta tag.
+ * site. Crawlers may fetch these URLs so they can see noindex from the
+ * X-Robots-Tag header and this meta tag.
  */
 export function isAppInternalPath(pathname: string): boolean {
   if (pathname === "/account" || pathname === "/login" || pathname === "/jobs") {

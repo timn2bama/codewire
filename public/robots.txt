@@ -1,9 +1,6 @@
 # Codewire — crawlers welcome, including AI/LLM crawlers.
 User-agent: *
 Allow: /
-Disallow: /account
-Disallow: /jobs
-Disallow: /login
 
 # AI / LLM crawlers explicitly allowed
 User-agent: GPTBot

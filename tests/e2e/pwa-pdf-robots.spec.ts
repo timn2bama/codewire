@@ -50,24 +50,30 @@ test("serves installable manifest icons and the Apple touch icon", async ({
   }
 });
 
-test("robots.txt disallows app-internal routes for User-agent *", async ({
+test("robots.txt lets crawlers fetch app-internal routes", async ({
   request,
 }) => {
   const response = await request.get("/robots.txt");
   expect(response.status()).toBe(200);
   const body = await response.text();
-  const starBlock = body.split(/User-agent:/i)[1] ?? "";
-  expect(starBlock).toMatch(/Disallow:\s*\/account/);
-  expect(starBlock).toMatch(/Disallow:\s*\/jobs/);
-  expect(starBlock).toMatch(/Disallow:\s*\/login/);
+  expect(body).not.toMatch(/Disallow:\s*\/account/);
+  expect(body).not.toMatch(/Disallow:\s*\/jobs/);
+  expect(body).not.toMatch(/Disallow:\s*\/login/);
   expect(body).toContain("Sitemap: https://codewire.tools/sitemap.xml");
   expect(body).toContain("User-agent: GPTBot");
 });
 
 test("sets noindex on app-internal pages and restores index on public pages", async ({
   page,
+  request,
 }) => {
-  for (const path of ["/jobs", "/login", "/account"]) {
+  for (const path of ["/jobs", "/login", "/account", "/jobs/test-id"]) {
+    const response = await request.get(path);
+    expect(response.status(), path).toBe(200);
+    const robotsHeader = response.headers()["x-robots-tag"];
+    if (robotsHeader) {
+      expect(robotsHeader, path).toMatch(/noindex,\s*nofollow/);
+    }
     await page.goto(path);
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
       "content",
