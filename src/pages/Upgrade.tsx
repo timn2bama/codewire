@@ -7,6 +7,7 @@ import { useSubscription } from "../lib/subscription";
 import { openBillingPortal, startCheckout } from "../lib/billing";
 import { getUpgradeBillingView } from "../lib/billingUi";
 import { ProComparison } from "../components/ProComparison";
+import { JobReportPreview } from "../components/JobReportPreview";
 import { PRO_BENEFITS } from "../lib/proPitch";
 
 const BENEFIT_ICONS = {
@@ -103,6 +104,8 @@ export default function Upgrade() {
           );
         })}
       </div>
+
+      <JobReportPreview />
 
       <h2 className="mb-2 mt-7 text-sm font-semibold uppercase tracking-wide text-slate-400">
         Free vs Pro
