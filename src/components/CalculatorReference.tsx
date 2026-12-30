@@ -1,13 +1,7 @@
-import { calculatorReference } from "../content/calculatorReferences";
+import { lazy, type ComponentType } from "react";
+import type { CalculatorReference as CalculatorReferenceData } from "../content/references/shared";
 
-/**
- * NEC reference tables and worked examples shown under a calculator.
- * The same sections are prerendered as plain HTML for crawlers.
- */
-export function CalculatorReference({ slug }: { slug: string }) {
-  const reference = calculatorReference(slug);
-  if (!reference) return null;
-
+function ReferenceBody({ reference }: { reference: CalculatorReferenceData }) {
   return (
     <div className="calculator-reference">
       {reference.sections.map((section) => (
@@ -56,4 +50,42 @@ export function CalculatorReference({ slug }: { slug: string }) {
       ))}
     </div>
   );
+}
+
+function referenceView(
+  load: () => Promise<{ reference: CalculatorReferenceData }>,
+): ComponentType {
+  return lazy(() =>
+    load().then((mod) => ({
+      default: function LoadedReference() {
+        return <ReferenceBody reference={mod.reference} />;
+      },
+    })),
+  );
+}
+
+const REFERENCE_VIEWS: Record<string, ComponentType> = {
+  "voltage-drop": referenceView(() => import("../content/references/voltage-drop")),
+  "conduit-fill": referenceView(() => import("../content/references/conduit-fill")),
+  bending: referenceView(() => import("../content/references/bending")),
+  "box-fill": referenceView(() => import("../content/references/box-fill")),
+  ampacity: referenceView(() => import("../content/references/ampacity")),
+  "grounding-bonding": referenceView(
+    () => import("../content/references/grounding-bonding"),
+  ),
+  "breaker-sizing": referenceView(
+    () => import("../content/references/breaker-sizing"),
+  ),
+};
+
+/**
+ * NEC reference tables and worked examples shown under a calculator.
+ * The same sections are prerendered as plain HTML for crawlers.
+ * Each slug loads only its own tables so a calculator page does not
+ * download the other calculators' reference data.
+ */
+export function CalculatorReference({ slug }: { slug: string }) {
+  const View = REFERENCE_VIEWS[slug];
+  if (!View) return null;
+  return <View />;
 }
