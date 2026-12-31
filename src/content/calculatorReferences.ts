@@ -63,7 +63,8 @@ export function renderCalculatorReferenceHtml(slug: string): string {
         ? `<ul>${section.bullets.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>`
         : "";
       const tables = (section.tables ?? []).map(renderTable).join("");
-      return `<h2>${escapeHtml(section.heading)}</h2>${paragraphs}${bullets}${tables}`;
+      const idAttr = section.id ? ` id="${escapeHtml(section.id)}"` : "";
+      return `<section${idAttr}><h2>${escapeHtml(section.heading)}</h2>${paragraphs}${bullets}${tables}</section>`;
     })
     .join("");
 }

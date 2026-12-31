@@ -5,7 +5,11 @@ function ReferenceBody({ reference }: { reference: CalculatorReferenceData }) {
   return (
     <div className="calculator-reference">
       {reference.sections.map((section) => (
-        <section key={section.heading} className="mt-8">
+        <section
+          key={section.heading}
+          id={section.id}
+          className="mt-8"
+        >
           <h3 className="mb-2 text-lg font-bold">{section.heading}</h3>
           {section.paragraphs.map((paragraph) => (
             <p key={paragraph} className="mt-2 leading-relaxed text-slate-300">

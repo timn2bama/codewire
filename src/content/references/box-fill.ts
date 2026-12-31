@@ -10,20 +10,16 @@ import {
 export function boxFillReference(): CalculatorReference {
   const tableA: ReferenceTable = {
     caption:
-      "NEC Table 314.16(A) metal box volumes used by this calculator, with conductor counts derived from Table 314.16(B)",
+      "NEC Table 314.16(A) box fill chart — metal box volumes and maximum conductor counts derived from Table 314.16(B)",
     headers: [
       "Box",
       "Volume (in³)",
-      "Max 14 AWG",
-      "Max 12 AWG",
-      "Max 10 AWG",
+      ...BOX_FILL_SIZES.map((size) => `Max ${sizeLabel(size)}`),
     ],
     rows: COMMON_BOXES.map((box) => [
       box.label,
       fmtFixed(box.volume, 1),
-      maxConductors(box.volume, "14"),
-      maxConductors(box.volume, "12"),
-      maxConductors(box.volume, "10"),
+      ...BOX_FILL_SIZES.map((size) => maxConductors(box.volume, size)),
     ]),
   };
 
@@ -44,7 +40,8 @@ export function boxFillReference(): CalculatorReference {
     slug: "box-fill",
     sections: [
       {
-        heading: "NEC 314.16 box fill tables",
+        id: "box-fill-chart",
+        heading: "Box fill chart: NEC Tables 314.16(A) and 314.16(B)",
         paragraphs: [
           "Box fill converts every conductor, device, clamp, and equipment ground into a cubic-inch allowance, then compares that total with the box volume. Table 314.16(A) lists standard metal box volumes. Table 314.16(B) lists the allowance for each conductor size from 18 AWG through 6 AWG. The calculator uses the volumes and allowances stored in this app's NEC 2023 data.",
           "The maximum conductor counts in the Table 314.16(A) chart below are not a second NEC column. They are the box volume divided by the Table 314.16(B) allowance for that size, rounded down, with no devices, clamps, or grounds. A real device box almost always holds fewer circuit conductors than that bare maximum, because the yoke, clamps, and grounds consume allowances too. If the box is marked with a volume that is not in the picker, type the marked volume.",
@@ -52,9 +49,9 @@ export function boxFillReference(): CalculatorReference {
         tables: [tableA, tableB],
       },
       {
-        heading: "Conductor counting rules in 314.16(B)",
+        heading: "How to calculate box fill",
         paragraphs: [
-          "NEC 314.16(B) is a counting rule first and a multiplication rule second. Apply the paragraphs in order so nothing is counted twice and nothing is skipped.",
+          "NEC 314.16 is a counting rule first and a multiplication rule second. Apply 314.16(B)(1) through 314.16(B)(5) in order so nothing is counted twice and nothing is skipped. Then add the Table 314.16(B) allowances and compare the total with the box volume from Table 314.16(A) or the volume marked on the box.",
         ],
         bullets: [
           "314.16(B)(1) insulated conductors: each conductor that originates outside the box and terminates or is spliced inside counts once at its own size. A conductor that passes through without a splice or termination also counts once. A conductor that starts and ends inside the box, with no part leaving, does not count. A looped unbroken conductor at least 12 inches long counts twice.",

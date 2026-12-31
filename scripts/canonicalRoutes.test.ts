@@ -3,6 +3,7 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import landings from "../src/content/calculatorLandings.json";
 import routeMetadata from "../src/content/routeMetadata.json";
+import { escapeHtmlText } from "./htmlEscape.mjs";
 import { landingBody, landingJsonLd, renderPage } from "./routeHtml.mjs";
 
 const LEGACY = [
@@ -122,7 +123,7 @@ describe("canonical calculator URLs", () => {
         )?.[1] ?? "null",
       ) as { "@type": string; mainEntity?: { name: string }[] }[];
 
-      expect(html).toContain(`<title>${page.title}</title>`);
+      expect(html).toContain(`<title>${escapeHtmlText(page.title)}</title>`);
       expect(html).toContain(
         `<link rel="canonical" href="https://codewire.tools${page.path}" />`,
       );
@@ -130,11 +131,19 @@ describe("canonical calculator URLs", () => {
       expect(html).toContain(`<meta property="og:url" content="https://codewire.tools${page.path}" />`);
       expect(jsonLd.map((entry) => entry["@type"])).toEqual([
         "WebApplication",
+        "BreadcrumbList",
         "FAQPage",
       ]);
-      expect(jsonLd[1]?.mainEntity?.map((item) => item.name)).toEqual(
+      expect(jsonLd[2]?.mainEntity?.map((item) => item.name)).toEqual(
         page.faq.map((item) => item.q),
       );
+      const crumbs = jsonLd[1] as {
+        itemListElement?: { item: string }[];
+      };
+      expect(crumbs.itemListElement?.map((item) => item.item)).toEqual([
+        "https://codewire.tools/",
+        `https://codewire.tools${page.path}`,
+      ]);
       expect(html).not.toContain('href="/voltage-drop"');
       expect(html).not.toContain('href="/conduit-fill"');
       expect(html).not.toContain('href="/conduit-bending"');

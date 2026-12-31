@@ -12,7 +12,7 @@ const CALCULATORS = [
   {
     legacy: "/conduit-fill",
     path: "/conduit-fill-calculator",
-    title: "Conduit Fill Calculator — NEC Chapter 9 — Codewire",
+    title: "Conduit Fill Chart & Calculator — NEC 2023 Chapter 9 | Codewire",
     heading: "Conduit Fill",
     question: "Which NEC Chapter 9 tables does the conduit fill calculator use?",
   },
@@ -26,9 +26,9 @@ const CALCULATORS = [
   {
     legacy: "/box-fill",
     path: "/box-fill-calculator",
-    title: "Box Fill Calculator — NEC 314.16 — Codewire",
+    title: "Box Fill Calculator & Chart — NEC 314.16 | Codewire",
     heading: "Box Fill",
-    question: "What does NEC 314.16 count toward box fill?",
+    question: "How do you calculate box fill?",
   },
   {
     legacy: "/ampacity",
@@ -55,7 +55,9 @@ test("prerenders canonical calculator HTML and skips the legacy files", () => {
   for (const calculator of CALCULATORS) {
     const file = `dist${calculator.path}.html`;
     const html = readFileSync(file, "utf8");
-    expect(html, file).toContain(`<title>${calculator.title}</title>`);
+    expect(html, file).toContain(
+      `<title>${calculator.title.replace(/&/g, "&amp;")}</title>`,
+    );
     expect(html, file).toContain(
       `<link rel="canonical" href="https://codewire.tools${calculator.path}" />`,
     );

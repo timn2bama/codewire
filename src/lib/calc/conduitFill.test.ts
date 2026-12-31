@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   calcConduitFill,
   conductorsArea,
+  maxSameSizeConductors,
   recommendConduitSize,
 } from "./conduitFill";
 
@@ -87,6 +88,34 @@ describe("conduit fill (Ch.9 Tables 1, 4, 5)", () => {
       }),
     ).toThrow(RangeError);
     expect(recommendConduitSize("EMT", conductors)).toBeNull();
+  });
+
+  it("counts the largest same-size THHN pull that still passes Table 1", () => {
+    const spots = [
+      ["EMT", '1/2"', "12"],
+      ["PVC40", '3/4"', "10"],
+      ["PVC80", '1"', "8"],
+      ["RMC", '2"', "4/0"],
+    ] as const;
+
+    for (const [type, tradeSize, size] of spots) {
+      const max = maxSameSizeConductors(type, tradeSize, "THHN", size);
+      expect(max).toBeGreaterThan(0);
+      expect(
+        calcConduitFill({
+          type,
+          tradeSize,
+          conductors: [{ insulation: "THHN", size, quantity: max }],
+        }).pass,
+      ).toBe(true);
+      expect(
+        calcConduitFill({
+          type,
+          tradeSize,
+          conductors: [{ insulation: "THHN", size, quantity: max + 1 }],
+        }).pass,
+      ).toBe(false);
+    }
   });
 
   it("rejects an empty conductor set", () => {

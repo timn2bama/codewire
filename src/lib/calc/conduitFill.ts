@@ -109,3 +109,32 @@ export function recommendConduitSize(
   }
   return null;
 }
+
+/**
+ * Largest quantity of one insulation and size that still passes Table 1
+ * in the given raceway. Table 1 is not monotonic: two conductors use 31%,
+ * while three or more use 40%, so a failing two-wire pull does not stop
+ * the search.
+ */
+export function maxSameSizeConductors(
+  type: ConduitType,
+  tradeSize: TradeSize,
+  insulation: Insulation,
+  size: WireSize,
+): number {
+  const raceway = conduitArea(type, tradeSize) ?? 0;
+  const conductor = conductorArea(insulation, size);
+  if (raceway <= 0 || conductor <= 0) return 0;
+
+  const cap = Math.floor((raceway * maxFillPercent(1)) / conductor) + 1;
+  let max = 0;
+  for (let quantity = 1; quantity <= cap; quantity++) {
+    const result = calcConduitFill({
+      type,
+      tradeSize,
+      conductors: [{ insulation, size, quantity }],
+    });
+    if (result.pass) max = quantity;
+  }
+  return max;
+}

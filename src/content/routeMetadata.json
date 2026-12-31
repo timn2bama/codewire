@@ -6,8 +6,8 @@
   },
   {
     "path": "/conduit-fill-calculator",
-    "title": "Conduit Fill Calculator — NEC Chapter 9 — Codewire",
-    "description": "Conduit fill calculator using NEC Chapter 9 Table 1, Table 4, and Table 5. See fill percentage, pass or fail, and the smallest conduit that fits."
+    "title": "Conduit Fill Chart & Calculator — NEC 2023 Chapter 9 | Codewire",
+    "description": "NEC 2023 conduit fill chart and conductor fill calculator for EMT, PVC, and THHN. See Table 1 percentages, max conductors, and the smallest raceway that fits."
   },
   {
     "path": "/conduit-bending-calculator",
@@ -16,8 +16,8 @@
   },
   {
     "path": "/box-fill-calculator",
-    "title": "Box Fill Calculator — NEC 314.16 — Codewire",
-    "description": "Box fill calculator for NEC 314.16. Total the Table 314.16(B) allowances for conductors, devices, clamps, and equipment grounds against the box volume."
+    "title": "Box Fill Calculator & Chart — NEC 314.16 | Codewire",
+    "description": "Box fill calculator and box fill chart for NEC 314.16. See Table 314.16(A) volumes, 314.16(B) allowances, and how to count devices, clamps, and grounds."
   },
   {
     "path": "/wire-ampacity-calculator",

@@ -34,7 +34,7 @@ const EXPECTED = [
   },
   {
     path: "/conduit-fill-calculator",
-    phrase: /conduit fill calculator/i,
+    phrase: /conduit fill chart/i,
     citations: ["Table 1", "Table 4", "Table 5"],
   },
   {
@@ -99,8 +99,10 @@ describe("calculator landing pages", () => {
 
   it("emits valid FAQPage JSON-LD with four to six questions", () => {
     for (const page of pages) {
-      expect(page.faq.length).toBeGreaterThanOrEqual(4);
-      expect(page.faq.length).toBeLessThanOrEqual(6);
+      const minFaq = page.slug === "box-fill" ? 5 : 4;
+      const maxFaq = page.slug === "box-fill" ? 7 : 6;
+      expect(page.faq.length).toBeGreaterThanOrEqual(minFaq);
+      expect(page.faq.length).toBeLessThanOrEqual(maxFaq);
 
       const parsed = JSON.parse(faqPageJsonLd(page.faq)) as {
         "@context": string;
@@ -133,7 +135,16 @@ describe("calculator landing pages", () => {
     const all = pages.map(pageText).join("\n");
     expect(all).toContain("210.19");
     expect(all).toContain("215.2");
-    expect(all).not.toContain("Annex C");
+    const conduitFill = pageText(
+      pages.find((page) => page.path === "/conduit-fill-calculator")!,
+    );
+    expect(conduitFill).toContain("Annex C");
+    expect(conduitFill).toMatch(/conductor fill/i);
+    const withoutConduitFill = pages
+      .filter((page) => page.path !== "/conduit-fill-calculator")
+      .map(pageText)
+      .join("\n");
+    expect(withoutConduitFill).not.toContain("Annex C");
 
     const bending = pageText(pages.find((page) => page.path === "/conduit-bending-calculator")!);
     expect(bending).toMatch(/no NEC table/i);

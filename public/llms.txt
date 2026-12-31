@@ -6,9 +6,9 @@ Site: https://codewire.tools
 
 ## What it does
 - **Voltage Drop** — percent voltage drop over a run and the minimum wire size to stay within 3% (branch) / 5% (total). NEC 210.19, Chapter 9. https://codewire.tools/voltage-drop-calculator
-- **Conduit Fill** — whether a set of conductors fits a conduit, and the smallest conduit that passes. NEC Chapter 9, Tables 1, 4, 5 (EMT, IMC, RMC, PVC 40/80, FMC, LFMC; THHN/THWN-2 and XHHW). https://codewire.tools/conduit-fill-calculator
+- **Conduit Fill** — conduit fill chart and calculator: whether a set of conductors fits a conduit, and the smallest conduit that passes. NEC Chapter 9, Tables 1, 4, 5 (EMT, IMC, RMC, PVC 40/80, FMC, LFMC; THHN/THWN-2 and XHHW). https://codewire.tools/conduit-fill-calculator
 - **Conduit Bending** — offsets, three- and four-point saddles, and 90° stub-ups (geometry). https://codewire.tools/conduit-bending-calculator
-- **Box Fill** — required cubic inches versus box volume. NEC 314.16. https://codewire.tools/box-fill-calculator
+- **Box Fill** — box fill calculator and chart: required cubic inches versus box volume. NEC 314.16. https://codewire.tools/box-fill-calculator
 - **Wire Ampacity** — allowable ampacity with ambient-temperature and conductor-bundling derating plus termination-temperature limits. NEC 310.16, 310.15. https://codewire.tools/wire-ampacity-calculator
 - **Grounding & Bonding** — grounding electrode conductor from Table 250.66 and equipment grounding conductor from Table 250.122, including electrode caps and 250.122(B) upsizing. https://codewire.tools/grounding-bonding-calculator
 - **Breaker & Wire Sizing** — minimum ampacity from 210.20(A)/215.3, standard OCPD from 240.6(A), and wire size from 310.16, 110.14(C), and 240.4. https://codewire.tools/breaker-sizing-calculator

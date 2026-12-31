@@ -13,6 +13,7 @@ export interface ReferenceTable {
 }
 
 export interface ReferenceSection {
+  id?: string;
   heading: string;
   paragraphs: string[];
   bullets?: string[];
@@ -31,6 +32,29 @@ export const FILL_CONDUIT_TYPES: ConduitType[] = [
   "RMC",
   "IMC",
   "FMC",
+];
+
+export const FILL_CHART_CONDUIT_TYPES: ConduitType[] = [
+  "EMT",
+  "PVC40",
+  "PVC80",
+  "RMC",
+];
+
+export const FILL_CHART_SIZES: WireSize[] = [
+  "14",
+  "12",
+  "10",
+  "8",
+  "6",
+  "4",
+  "3",
+  "2",
+  "1",
+  "1/0",
+  "2/0",
+  "3/0",
+  "4/0",
 ];
 
 export const REFERENCE_SIZES: WireSize[] = [
