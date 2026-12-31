@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 test("sizes a rod GEC with the 250.66(A) cap", async ({ page }) => {
   await page.goto("/grounding-bonding-calculator");
   await expect(
-    page.getByRole("heading", { level: 1, name: "Grounding & Bonding" }),
+    page.getByRole("heading", { level: 1, name: "Grounding and Bonding Calculator" }),
   ).toBeVisible();
   await page.getByLabel("Largest ungrounded").selectOption("500");
   await expect(
@@ -33,7 +33,10 @@ test("sizes a 40 A continuous EV load to 50 A and 6 AWG copper", async ({
 }) => {
   await page.goto("/breaker-sizing-calculator");
   await expect(
-    page.getByRole("heading", { level: 1, name: "Breaker & Wire Sizing" }),
+    page.getByRole("heading", {
+      level: 1,
+      name: "Circuit Breaker and Wire Sizing Calculator",
+    }),
   ).toBeVisible();
   await page.getByRole("spinbutton", { name: "Continuous load A", exact: true }).fill("40");
   await page.getByRole("spinbutton", { name: "Noncontinuous load A", exact: true }).fill("0");

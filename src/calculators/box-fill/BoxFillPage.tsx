@@ -1,5 +1,6 @@
 import { Plus, Trash2 } from "lucide-react";
 import { CalculatorShell } from "../../components/CalculatorShell";
+import { calculatorHeading } from "../../content/calculatorHeading";
 import { ResultCard } from "../../components/ResultCard";
 import { NumberField, SelectField } from "../../components/fields";
 import { listedValue, usePersistentState } from "../../lib/usePersistentState";
@@ -131,7 +132,7 @@ export default function BoxFillPage() {
 
   return (
     <CalculatorShell
-      title="Box Fill"
+      title={calculatorHeading("box-fill")}
       subtitle="NEC 314.16"
       saveData={
         r ? {

@@ -6,47 +6,47 @@ const CALCULATORS = [
     legacy: "/voltage-drop",
     path: "/voltage-drop-calculator",
     title: "Voltage Drop Calculator NEC — Codewire",
-    heading: "Voltage Drop",
+    heading: "Voltage Drop Calculator for the NEC",
     question: "What NEC notes does this voltage drop calculator check?",
   },
   {
     legacy: "/conduit-fill",
     path: "/conduit-fill-calculator",
     title: "Conduit Fill Chart & Calculator — NEC 2023 Chapter 9 | Codewire",
-    heading: "Conduit Fill",
+    heading: "Conduit Fill Calculator & Chart",
     question: "Which NEC Chapter 9 tables does the conduit fill calculator use?",
   },
   {
     legacy: "/conduit-bending",
     path: "/conduit-bending-calculator",
     title: "Conduit Bending Calculator — Offsets, Saddles, Shrink — Codewire",
-    heading: "Conduit Bending",
+    heading: "Conduit Bending Calculator",
     question: "Is conduit bending taken from an NEC table?",
   },
   {
     legacy: "/box-fill",
     path: "/box-fill-calculator",
     title: "Box Fill Calculator & Chart — NEC 314.16 | Codewire",
-    heading: "Box Fill",
+    heading: "Box Fill Calculator & Chart",
     question: "How do you calculate box fill?",
   },
   {
     legacy: "/ampacity",
     path: "/wire-ampacity-calculator",
     title: "Wire Ampacity Calculator — NEC 310.16 — Codewire",
-    heading: "Wire Ampacity",
+    heading: "Wire Ampacity Calculator",
     question: "How does the wire ampacity calculator apply NEC 310.16?",
   },
   {
     path: "/grounding-bonding-calculator",
     title: "Grounding and Bonding Calculator — NEC 250.66 and 250.122 — Codewire",
-    heading: "Grounding & Bonding",
+    heading: "Grounding and Bonding Calculator",
     question: "What is the difference between a GEC and an EGC?",
   },
   {
     path: "/breaker-sizing-calculator",
     title: "Circuit Breaker and Wire Sizing Calculator — NEC 240.6 and 310.16 — Codewire",
-    heading: "Breaker & Wire Sizing",
+    heading: "Circuit Breaker and Wire Sizing Calculator",
     question: "Why is a 40 A continuous load a 50 A circuit?",
   },
 ] as const;
@@ -102,7 +102,9 @@ test("shows the calculator and the how-to on each canonical URL", async ({
     await expect(page.getByRole("heading", { name: calculator.question })).toBeVisible();
     const prerendered = await page.request.get(`${calculator.path}.html`);
     expect(prerendered.ok()).toBeTruthy();
-    expect(await prerendered.text()).toContain('"@type":"FAQPage"');
+    const raw = await prerendered.text();
+    expect(raw).toContain('"@type":"FAQPage"');
+    expect(raw).toContain(`<h1>${calculator.heading.replace(/&/g, "&amp;")}</h1>`);
   }
 });
 
@@ -110,7 +112,7 @@ test("keeps a legacy calculator query on the canonical URL", async ({ page }) =>
   await page.goto("/ampacity?load=saved-job#marks");
   await expect(page).toHaveURL(/\/wire-ampacity-calculator\?load=saved-job#marks$/);
   await expect(
-    page.getByRole("heading", { level: 1, name: "Wire Ampacity" }),
+    page.getByRole("heading", { level: 1, name: "Wire Ampacity Calculator" }),
   ).toBeVisible();
 });
 

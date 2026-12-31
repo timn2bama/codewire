@@ -1,4 +1,5 @@
 import { CalculatorShell } from "../../components/CalculatorShell";
+import { calculatorHeading } from "../../content/calculatorHeading";
 import { ResultCard } from "../../components/ResultCard";
 import {
   FieldGroup,
@@ -83,7 +84,7 @@ export default function VoltageDropPage() {
 
   return (
     <CalculatorShell
-      title="Voltage Drop"
+      title={calculatorHeading("voltage-drop")}
       subtitle="Circular-mil method · 3% branch / 5% total"
       saveData={r && !dropsExceedSource ? {
         calculatorId: "voltage-drop",

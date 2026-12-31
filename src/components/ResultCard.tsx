@@ -14,6 +14,8 @@ interface Props {
   pass?: boolean;
   passText?: string;
   failText?: string;
+  /** Short rule note shown under the stats, such as Chapter 9 Note 7. */
+  note?: string;
 }
 
 export function ResultCard({
@@ -23,6 +25,7 @@ export function ResultCard({
   pass,
   passText = "Within code",
   failText = "Exceeds limit",
+  note,
 }: Props) {
   return (
     <div className="flex items-center justify-between gap-4">
@@ -43,6 +46,7 @@ export function ResultCard({
             ))}
           </div>
         )}
+        {note && <p className="mt-1 text-xs leading-snug text-slate-400">{note}</p>}
       </div>
 
       {pass !== undefined && (

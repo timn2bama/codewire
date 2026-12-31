@@ -1,6 +1,7 @@
 import { useId } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { CalculatorShell } from "../../components/CalculatorShell";
+import { calculatorHeading } from "../../content/calculatorHeading";
 import { ResultCard } from "../../components/ResultCard";
 import { SelectField } from "../../components/fields";
 import { listedValue, usePersistentState } from "../../lib/usePersistentState";
@@ -197,7 +198,7 @@ export default function ConduitFillPage() {
 
   return (
     <CalculatorShell
-      title="Conduit Fill"
+      title={calculatorHeading("conduit-fill")}
       subtitle="Chapter 9 · 1w 53% / 2w 31% / 3+ 40%"
       saveData={r ? {
         calculatorId: "conduit-fill",
@@ -216,6 +217,7 @@ export default function ConduitFillPage() {
             { label: "Max", value: `${r.allowableArea.toFixed(3)} in²` },
           ]}
           pass={r.pass}
+          note={r.note}
         /> : (
           <div
             className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-200"

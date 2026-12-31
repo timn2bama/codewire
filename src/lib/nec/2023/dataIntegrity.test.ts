@@ -3,7 +3,7 @@ import { WIRE_SIZES } from "../types";
 import { CIRCULAR_MILS, K_CONSTANT } from "./conductors";
 import { AMPACITY_310_16 } from "./ampacity";
 import { ambientCorrection, bundlingAdjustment } from "./tempCorrection";
-import { BOX_FILL_ALLOWANCE, BOX_FILL_SIZES } from "./boxFill";
+import { BOX_FILL_ALLOWANCE, BOX_FILL_SIZES, COMMON_BOXES } from "./boxFill";
 import { TABLE_4, tradeSizesFor, type ConduitType } from "./conduitAreas";
 import { conductorArea, insulationSizes } from "./insulationAreas";
 import { maxFillPercent } from "./fillPercent";
@@ -131,6 +131,26 @@ describe("NEC data — anchor values (pinned to the code book)", () => {
     expect(BOX_FILL_ALLOWANCE["14"]).toBe(2.0);
     expect(BOX_FILL_ALLOWANCE["12"]).toBe(2.25);
     expect(BOX_FILL_ALLOWANCE["6"]).toBe(5.0);
+  });
+
+  it("Table 314.16(A) includes the device, handy, and masonry rows", () => {
+    const volumes = Object.fromEntries(
+      COMMON_BOXES.map((box) => [box.label, box.volume]),
+    );
+    expect(COMMON_BOXES).toHaveLength(20);
+    expect(volumes['3" × 2" × 1½" device']).toBe(7.5);
+    expect(volumes['3" × 2" × 2" device']).toBe(10.0);
+    expect(volumes['4" × 2⅛" × 1½" device']).toBe(10.3);
+    expect(volumes['4" × 2⅛" × 1⅞" device']).toBe(13.0);
+    expect(volumes['4" × 2⅛" × 2⅛" device']).toBe(14.5);
+    expect(volumes['3¾" × 2" × 2½" masonry box/gang']).toBe(14.0);
+    expect(volumes['3¾" × 2" × 3½" masonry box/gang']).toBe(21.0);
+    // Published conductor-only maxima: floor(volume / Table 314.16(B)).
+    expect(Math.floor(7.5 / BOX_FILL_ALLOWANCE["12"]!)).toBe(3);
+    expect(Math.floor(10.0 / BOX_FILL_ALLOWANCE["14"]!)).toBe(5);
+    expect(Math.floor(10.3 / BOX_FILL_ALLOWANCE["12"]!)).toBe(4);
+    expect(Math.floor(13.0 / BOX_FILL_ALLOWANCE["14"]!)).toBe(6);
+    expect(Math.floor(14.5 / BOX_FILL_ALLOWANCE["6"]!)).toBe(2);
   });
 
   it("Chapter 9 Table 4 conduit area anchors", () => {

@@ -73,4 +73,39 @@ describe("conduit fill chart", () => {
       }
     }
   });
+
+  it("matches Annex C same-size THHN counts, including the Note 7 cells", () => {
+    // Values below are the THHN/THWN-2 counts from the Annex C tables
+    // reproduced with the IRC conduit-fill tables that cite those Annex C
+    // tables, plus the NEC 2023 Table C.8 RMC row published from NFPA 70.
+    // NEC 2023 numbering: C.1 EMT, C.8 RMC, C.9 PVC Schedule 80, C.10 PVC Schedule 40.
+    const annexC = [
+      { table: "C.1", type: "EMT", tradeSize: '1/2"', size: "14", count: 12 },
+      { table: "C.1", type: "EMT", tradeSize: '1/2"', size: "6", count: 2 },
+      { table: "C.1", type: "EMT", tradeSize: '1/2"', size: "1/0", count: 1 },
+      { table: "C.1", type: "EMT", tradeSize: '3/4"', size: "14", count: 22 },
+      { table: "C.1", type: "EMT", tradeSize: '1"', size: "12", count: 26 },
+      { table: "C.1", type: "EMT", tradeSize: '1-1/2"', size: "4/0", count: 2 },
+      { table: "C.8", type: "RMC", tradeSize: '1/2"', size: "14", count: 13 },
+      { table: "C.8", type: "RMC", tradeSize: '1/2"', size: "6", count: 2 },
+      { table: "C.8", type: "RMC", tradeSize: '1/2"', size: "1/0", count: 1 },
+      { table: "C.8", type: "RMC", tradeSize: '2"', size: "12", count: 102 },
+      { table: "C.9", type: "PVC80", tradeSize: '1/2"', size: "14", count: 9 },
+      { table: "C.9", type: "PVC80", tradeSize: '2"', size: "4", count: 14 },
+      { table: "C.9", type: "PVC80", tradeSize: '1/2"', size: "1", count: 0 },
+      { table: "C.10", type: "PVC40", tradeSize: '1/2"', size: "14", count: 11 },
+      { table: "C.10", type: "PVC40", tradeSize: '1/2"', size: "1", count: 1 },
+      { table: "C.10", type: "PVC40", tradeSize: '2"', size: "4", count: 16 },
+    ] as const;
+
+    const html = renderCalculatorReferenceHtml("conduit-fill");
+    expect(html).toContain("Note 7");
+
+    for (const cell of annexC) {
+      expect(
+        maxSameSizeConductors(cell.type, cell.tradeSize, "THHN", cell.size),
+        `${cell.table} ${cell.type} ${cell.tradeSize} ${cell.size}`,
+      ).toBe(cell.count);
+    }
+  });
 });

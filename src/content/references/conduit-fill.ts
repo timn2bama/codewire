@@ -21,6 +21,7 @@ import {
 function fillChart(type: (typeof FILL_CHART_CONDUIT_TYPES)[number]): ReferenceTable {
   return {
     caption: `Conduit fill chart — maximum THHN/THWN-2 conductors in ${CONDUIT_TYPE_LABEL[type]}`,
+    fillChart: true,
     headers: ["Trade size", ...FILL_CHART_SIZES.map((size) => sizeLabel(size))],
     rows: tradeSizesFor(type).map((tradeSize) => [
       tradeSize,
@@ -77,7 +78,8 @@ export function conduitFillReference(): CalculatorReference {
         heading: "Conduit Fill Chart (NEC 2023 Chapter 9)",
         paragraphs: [
           "This conduit fill chart, also called a conductor fill chart, lists the largest number of same-size THHN/THWN-2 conductors that still pass NEC 2023 Chapter 9 in EMT, PVC Schedule 40, PVC Schedule 80, and rigid metal conduit. Each count is computed from the Table 4 interior area and the Table 5 conductor area stored in this app. Three or more conductors use the 40 percent Table 1 rule. One conductor uses 53 percent, and two conductors use 31 percent.",
-          `The chart assumes every conductor is the same size and the same insulation. Mixed sizes, a separate equipment grounding conductor of another size, or XHHW instead of THHN need the calculator above. For 1/2 inch EMT, the chart lists ${halfEmt12} conductors of 12 AWG THHN/THWN-2. NEC Annex C is the official same-size conductor table. Use Annex C, or the calculator, when you need the code-book count for a listed raceway and insulation. This chart is a field aid built from Tables 1, 4, and 5; it is not a reprint of Annex C.`,
+          "Chapter 9 Note 7 applies only when every conductor is the same size and the same insulation. Divide the allowable raceway area by one conductor's Table 5 area. If that result has a decimal of 0.8 or larger, the maximum count is the next higher whole number. A smaller decimal stays at the whole number below it. Mixed sizes or mixed insulations do not use Note 7; those pulls use the plain area-percentage check.",
+          `The chart assumes every conductor is the same size and the same insulation. Mixed sizes, a separate equipment grounding conductor of another size, or XHHW instead of THHN need the calculator above. For 1/2 inch EMT, the chart lists ${halfEmt12} conductors of 12 AWG THHN/THWN-2. NEC Annex C is the official same-size conductor table. Use Annex C, or the calculator, when you need the code-book count for a listed raceway and insulation. This chart is a field aid built from Tables 1, 4, and 5 and Note 7; it is not a reprint of Annex C.`,
         ],
         tables: [table1, ...FILL_CHART_CONDUIT_TYPES.map(fillChart)],
       },
@@ -95,7 +97,7 @@ export function conduitFillReference(): CalculatorReference {
         paragraphs: [
           "Start with Table 5. Look up each conductor by insulation and size, multiply by quantity, and add the areas. THHN/THWN-2 and XHHW/XHHW-2 are not interchangeable. At 14 AWG, XHHW is larger than THHN. At 4 AWG and above, the two insulations cross and THHN is the larger area. Mixing leftover XHHW with THHN on the same pull without using each wire's own Table 5 area is a common way to under-count fill.",
           "Next look up the raceway in Table 4. EMT, PVC Schedule 40, PVC Schedule 80, rigid metal, intermediate metal, and flexible metal of the same trade size do not share one interior area. PVC Schedule 80 is smaller inside than Schedule 40. The 40 percent column in the tables above is the ordinary three-or-more allowance. For one conductor, multiply the total area by 0.53. For two conductors, multiply by 0.31.",
-          "Compare the conductor total with the allowable area. Fill percent is conductor area divided by the raceway's total interior area, times 100. The raceway passes when the conductor total is less than or equal to the allowable area. The calculator also walks the trade sizes for the selected raceway and names the smallest size that passes.",
+          "Compare the conductor total with the allowable area. Fill percent is conductor area divided by the raceway's total interior area, times 100. A mixed-size or mixed-insulation pull passes when the conductor total is less than or equal to the allowable area. A same-size, same-insulation pull passes when the count is within the Chapter 9 Note 7 maximum. The calculator also walks the trade sizes for the selected raceway and names the smallest size that passes.",
         ],
       },
       {

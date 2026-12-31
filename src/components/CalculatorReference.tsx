@@ -24,7 +24,14 @@ function ReferenceBody({ reference }: { reference: CalculatorReferenceData }) {
             </ul>
           )}
           {section.tables?.map((table) => (
-            <div key={table.caption} className="ref-table-wrap mt-4">
+            <div
+              key={table.caption}
+              className={
+                table.fillChart
+                  ? "ref-table-wrap ref-fill-chart mt-4"
+                  : "ref-table-wrap mt-4"
+              }
+            >
               <table>
                 <caption className="mb-2 text-left text-sm font-semibold text-slate-200">
                   {table.caption}

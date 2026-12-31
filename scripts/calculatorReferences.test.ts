@@ -25,6 +25,7 @@ const REQUIRED: Record<
       "Common mistakes",
       "Conduit Fill Chart (NEC 2023 Chapter 9)",
       "Annex C",
+      "Note 7",
       'id="conduit-fill-chart"',
     ],
   },

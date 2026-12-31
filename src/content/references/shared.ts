@@ -10,6 +10,8 @@ export interface ReferenceTable {
   caption: string;
   headers: string[];
   rows: string[][];
+  /** Wide same-size fill charts pin the header and the trade-size column. */
+  fillChart?: boolean;
 }
 
 export interface ReferenceSection {

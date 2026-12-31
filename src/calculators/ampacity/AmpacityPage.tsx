@@ -1,4 +1,5 @@
 import { CalculatorShell } from "../../components/CalculatorShell";
+import { calculatorHeading } from "../../content/calculatorHeading";
 import { ResultCard } from "../../components/ResultCard";
 import {
   FieldGroup,
@@ -143,7 +144,7 @@ export default function AmpacityPage() {
 
   return (
     <CalculatorShell
-      title="Wire Ampacity"
+      title={calculatorHeading("ampacity")}
       subtitle="Table 310.16 with derating"
       saveData={
         invalid

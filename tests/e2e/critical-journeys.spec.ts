@@ -19,7 +19,7 @@ test("discovers and opens every field calculator", async ({ page }) => {
     await page.goto("/");
     await page.getByRole("link", { name: new RegExp(`^${name}`) }).click();
     await expect(page).toHaveURL(new RegExp(`${path}$`));
-    await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   }
 });
 

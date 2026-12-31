@@ -47,7 +47,10 @@ function renderTable(table: ReferenceTable): string {
         `<tr>${row.map((cell) => `<td>${escapeHtml(cell)}</td>`).join("")}</tr>`,
     )
     .join("");
-  return `<div class="ref-table-wrap"><table><caption>${escapeHtml(table.caption)}</caption><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
+  const wrapClass = table.fillChart
+    ? "ref-table-wrap ref-fill-chart"
+    : "ref-table-wrap";
+  return `<div class="${wrapClass}"><table><caption>${escapeHtml(table.caption)}</caption><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
 }
 
 /** Semantic HTML for crawlers. React renders the same sections as components. */
@@ -64,7 +67,7 @@ export function renderCalculatorReferenceHtml(slug: string): string {
         : "";
       const tables = (section.tables ?? []).map(renderTable).join("");
       const idAttr = section.id ? ` id="${escapeHtml(section.id)}"` : "";
-      return `<section${idAttr}><h2>${escapeHtml(section.heading)}</h2>${paragraphs}${bullets}${tables}</section>`;
+      return `<section${idAttr}><h3>${escapeHtml(section.heading)}</h3>${paragraphs}${bullets}${tables}</section>`;
     })
     .join("");
 }
