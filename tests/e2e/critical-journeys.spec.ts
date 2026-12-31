@@ -8,18 +8,20 @@ test.beforeEach(async ({ context, page }) => {
 
 test("discovers and opens every field calculator", async ({ page }) => {
   const calculators = [
-    ["Voltage Drop", "/voltage-drop-calculator"],
-    ["Conduit Fill", "/conduit-fill-calculator"],
-    ["Wire Ampacity", "/wire-ampacity-calculator"],
-    ["Box Fill", "/box-fill-calculator"],
-    ["Conduit Bending", "/conduit-bending-calculator"],
+    ["Voltage Drop", "/voltage-drop-calculator", "Voltage Drop Calculator for the NEC"],
+    ["Conduit Fill", "/conduit-fill-calculator", "Conduit Fill Calculator & Chart"],
+    ["Wire Ampacity", "/wire-ampacity-calculator", "Wire Ampacity Calculator"],
+    ["Box Fill", "/box-fill-calculator", "Box Fill Calculator & Chart"],
+    ["Conduit Bending", "/conduit-bending-calculator", "Conduit Bending Calculator"],
   ] as const;
 
-  for (const [name, path] of calculators) {
+  for (const [name, path, heading] of calculators) {
     await page.goto("/");
     await page.getByRole("link", { name: new RegExp(`^${name}`) }).click();
     await expect(page).toHaveURL(new RegExp(`${path}$`));
-    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { level: 1, name: heading, exact: true }),
+    ).toHaveText(heading);
   }
 });
 

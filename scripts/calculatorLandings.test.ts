@@ -140,6 +140,8 @@ describe("calculator landing pages", () => {
     );
     expect(conduitFill).toContain("Annex C");
     expect(conduitFill).toMatch(/conductor fill/i);
+    expect(conduitFill).toContain("Note 7");
+    expect(conduitFill).toContain("0.8");
     const withoutConduitFill = pages
       .filter((page) => page.path !== "/conduit-fill-calculator")
       .map(pageText)
