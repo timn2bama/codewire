@@ -117,6 +117,59 @@ describe("conduit fill (Ch.9 Tables 1, 4, 5)", () => {
     expect(mixed.note).toContain("Mixed sizes");
   });
 
+  it("does not apply Note 7 to THHN mixed with XHHW of the same size", () => {
+    // Two 6 AWG THHN conductors pass 1/2" EMT only because Note 7 rounds
+    // 0.09424 / 0.0507 = 1.859 up to 2. The same count fails the plain area
+    // check once one conductor is XHHW (0.059 sq in).
+    const sameInsulation = calcConduitFill({
+      type: "EMT",
+      tradeSize: '1/2"',
+      conductors: [{ insulation: "THHN", size: "6", quantity: 2 }],
+    });
+    expect(sameInsulation.note7Applied).toBe(true);
+    expect(sameInsulation.pass).toBe(true);
+    expect(sameInsulation.usedArea).toBeGreaterThan(sameInsulation.allowableArea);
+
+    const mixedInsulation = calcConduitFill({
+      type: "EMT",
+      tradeSize: '1/2"',
+      conductors: [
+        { insulation: "THHN", size: "6", quantity: 1 },
+        { insulation: "XHHW", size: "6", quantity: 1 },
+      ],
+    });
+    expect(mixedInsulation.note7Applied).toBe(false);
+    expect(mixedInsulation.note7MaxCount).toBeNull();
+    expect(mixedInsulation.usedArea).toBeCloseTo(0.0507 + 0.059, 4);
+    expect(mixedInsulation.usedArea).toBeGreaterThan(mixedInsulation.allowableArea);
+    expect(mixedInsulation.pass).toBe(false);
+    expect(mixedInsulation.note).toContain("Mixed sizes or insulations");
+  });
+
+  it("fails a mixed-size set that Note 7 would have passed as one size", () => {
+    // One 6 AWG and one 4 AWG THHN exceed the 31% allowance in 1/2" EMT.
+    // Treating the pull as two 6 AWG THHN conductors would pass under Note 7.
+    const mixedSize = calcConduitFill({
+      type: "EMT",
+      tradeSize: '1/2"',
+      conductors: [
+        { insulation: "THHN", size: "6", quantity: 1 },
+        { insulation: "THHN", size: "4", quantity: 1 },
+      ],
+    });
+    expect(mixedSize.note7Applied).toBe(false);
+    expect(mixedSize.note7MaxCount).toBeNull();
+    expect(mixedSize.usedArea).toBeCloseTo(0.0507 + 0.0824, 4);
+    expect(mixedSize.pass).toBe(false);
+    expect(
+      calcConduitFill({
+        type: "EMT",
+        tradeSize: '1/2"',
+        conductors: [{ insulation: "THHN", size: "6", quantity: 2 }],
+      }).pass,
+    ).toBe(true);
+  });
+
   it("counts the largest same-size THHN pull that still passes Table 1", () => {
     const spots = [
       ["EMT", '1/2"', "12"],

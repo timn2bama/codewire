@@ -73,7 +73,7 @@
       },
       {
         "q": "How do I get the smallest conduit that passes?",
-        "a": "After you enter the conductors, the calculator recommends the smallest trade size whose Table 4 area, times the Table 1 percentage, is at least the total Table 5 conductor area."
+        "a": "After you enter the conductors, the calculator recommends the smallest trade size that passes. A mixed-size or mixed-insulation set passes only when the Table 4 area, times the Table 1 percentage, is at least the total Table 5 conductor area. When every conductor is the same size and the same insulation, Chapter 9 Note 7 applies: a decimal of 0.8 or larger rounds up, so a smaller conduit can sometimes pass."
       },
       {
         "q": "Where is the conduit fill chart for EMT and PVC?",
