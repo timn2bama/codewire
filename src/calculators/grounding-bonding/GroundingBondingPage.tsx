@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { CalculatorShell } from "../../components/CalculatorShell";
+import { calculatorHeading } from "../../content/calculatorHeading";
 import { ResultCard } from "../../components/ResultCard";
 import {
   FieldGroup,
@@ -181,7 +182,7 @@ export default function GroundingBondingPage() {
 
   return (
     <CalculatorShell
-      title="Grounding & Bonding"
+      title={calculatorHeading("grounding-bonding")}
       subtitle="Tables 250.66 and 250.122"
       saveData={
         invalid

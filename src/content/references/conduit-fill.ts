@@ -1,18 +1,36 @@
+import { maxSameSizeConductors } from "../../lib/calc/conduitFill";
 import {
   CONDUIT_TYPE_LABEL,
   TABLE_4,
   TABLE_5,
   maxFillPercent,
+  tradeSizesFor,
 } from "../../lib/nec/2023";
 import { sizeLabel } from "../../lib/nec/types";
 import {
   area,
+  FILL_CHART_CONDUIT_TYPES,
+  FILL_CHART_SIZES,
   FILL_CONDUIT_TYPES,
   fmtFixed,
   REFERENCE_SIZES,
   type CalculatorReference,
   type ReferenceTable,
 } from "./shared";
+
+function fillChart(type: (typeof FILL_CHART_CONDUIT_TYPES)[number]): ReferenceTable {
+  return {
+    caption: `Conduit fill chart — maximum THHN/THWN-2 conductors in ${CONDUIT_TYPE_LABEL[type]}`,
+    fillChart: true,
+    headers: ["Trade size", ...FILL_CHART_SIZES.map((size) => sizeLabel(size))],
+    rows: tradeSizesFor(type).map((tradeSize) => [
+      tradeSize,
+      ...FILL_CHART_SIZES.map((size) =>
+        String(maxSameSizeConductors(type, tradeSize, "THHN", size)),
+      ),
+    ]),
+  };
+}
 
 export function conduitFillReference(): CalculatorReference {
   const table1: ReferenceTable = {
@@ -50,10 +68,21 @@ export function conduitFillReference(): CalculatorReference {
   const emtHalf = TABLE_4.EMT['1/2"'];
   const three12 = thhn12 * 3;
   const allow40 = emtHalf * maxFillPercent(3);
+  const halfEmt12 = maxSameSizeConductors("EMT", '1/2"', "THHN", "12");
 
   return {
     slug: "conduit-fill",
     sections: [
+      {
+        id: "conduit-fill-chart",
+        heading: "Conduit Fill Chart (NEC 2023 Chapter 9)",
+        paragraphs: [
+          "This conduit fill chart, also called a conductor fill chart, lists the largest number of same-size THHN/THWN-2 conductors that still pass NEC 2023 Chapter 9 in EMT, PVC Schedule 40, PVC Schedule 80, and rigid metal conduit. Each count is computed from the Table 4 interior area and the Table 5 conductor area stored in this app. Three or more conductors use the 40 percent Table 1 rule. One conductor uses 53 percent, and two conductors use 31 percent.",
+          "Chapter 9 Note 7 applies only when every conductor is the same size and the same insulation. Divide the allowable raceway area by one conductor's Table 5 area. If that result has a decimal of 0.8 or larger, the maximum count is the next higher whole number. A smaller decimal stays at the whole number below it. Mixed sizes or mixed insulations do not use Note 7; those pulls use the plain area-percentage check.",
+          `The chart assumes every conductor is the same size and the same insulation. Mixed sizes, a separate equipment grounding conductor of another size, or XHHW instead of THHN need the calculator above. For 1/2 inch EMT, the chart lists ${halfEmt12} conductors of 12 AWG THHN/THWN-2. NEC Annex C is the official same-size conductor table. Use Annex C, or the calculator, when you need the code-book count for a listed raceway and insulation. This chart is a field aid built from Tables 1, 4, and 5 and Note 7; it is not a reprint of Annex C.`,
+        ],
+        tables: [table1, ...FILL_CHART_CONDUIT_TYPES.map(fillChart)],
+      },
       {
         heading: "NEC Chapter 9 fill tables",
         paragraphs: [
@@ -61,14 +90,14 @@ export function conduitFillReference(): CalculatorReference {
           "Count every conductor that occupies space, including the equipment grounding conductor. A green or bare equipment ground is still a conductor for fill. After you have the count, pick the Table 1 percentage: one conductor uses 53 percent, two conductors use 31 percent, and three or more use 40 percent. The two-conductor 31 percent limit is tighter than the three-or-more 40 percent limit, which surprises people who add a second wire and expect more room.",
           "Chapter 9 also allows 60 percent fill in a nipple that is not more than 24 inches long. That nipple rule is a separate permission. This calculator applies the Table 1 percentages for ordinary raceway runs and does not switch to 60 percent when you enter a short length, because it has no length input. If the raceway is a qualifying nipple, check that 60 percent allowance against the code book.",
         ],
-        tables: [table1, ...table4, table5],
+        tables: [...table4, table5],
       },
       {
         heading: "How to read the fill tables",
         paragraphs: [
           "Start with Table 5. Look up each conductor by insulation and size, multiply by quantity, and add the areas. THHN/THWN-2 and XHHW/XHHW-2 are not interchangeable. At 14 AWG, XHHW is larger than THHN. At 4 AWG and above, the two insulations cross and THHN is the larger area. Mixing leftover XHHW with THHN on the same pull without using each wire's own Table 5 area is a common way to under-count fill.",
           "Next look up the raceway in Table 4. EMT, PVC Schedule 40, PVC Schedule 80, rigid metal, intermediate metal, and flexible metal of the same trade size do not share one interior area. PVC Schedule 80 is smaller inside than Schedule 40. The 40 percent column in the tables above is the ordinary three-or-more allowance. For one conductor, multiply the total area by 0.53. For two conductors, multiply by 0.31.",
-          "Compare the conductor total with the allowable area. Fill percent is conductor area divided by the raceway's total interior area, times 100. The raceway passes when the conductor total is less than or equal to the allowable area. The calculator also walks the trade sizes for the selected raceway and names the smallest size that passes.",
+          "Compare the conductor total with the allowable area. Fill percent is conductor area divided by the raceway's total interior area, times 100. A mixed-size or mixed-insulation pull passes when the conductor total is less than or equal to the allowable area. A same-size, same-insulation pull passes when the count is within the Chapter 9 Note 7 maximum. The calculator also walks the trade sizes for the selected raceway and names the smallest size that passes.",
         ],
       },
       {
@@ -91,6 +120,7 @@ export function conduitFillReference(): CalculatorReference {
           "Using EMT area for PVC, or Schedule 40 area for Schedule 80. Table 4 is specific to the raceway type.",
           "Treating a 24 inch nipple as an ordinary run, or treating an ordinary run as a nipple. The 60 percent nipple allowance is limited to nipples not over 24 inches.",
           "Ignoring that a compact conductor or a different insulation family is outside the Table 5 rows this calculator stores.",
+          "Reading a same-size chart as if it covered mixed sizes. Annex C and this chart assume identical conductors.",
         ],
       },
     ],

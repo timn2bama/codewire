@@ -41,10 +41,10 @@
   {
     "slug": "conduit-fill",
     "path": "/conduit-fill-calculator",
-    "title": "Conduit Fill Calculator — NEC Chapter 9 — Codewire",
-    "description": "Conduit fill calculator using NEC Chapter 9 Table 1, Table 4, and Table 5. See fill percentage, pass or fail, and the smallest conduit that fits.",
-    "h1": "Conduit Fill Calculator",
-    "intro": "Check whether a set of conductors fits a raceway, and find the smallest conduit size that passes. The limits are the Chapter 9 fill rules, and the calculator runs offline.",
+    "title": "Conduit Fill Chart & Calculator — NEC 2023 Chapter 9 | Codewire",
+    "description": "NEC 2023 conduit fill chart and conductor fill calculator for EMT, PVC, and THHN. See Table 1 percentages, max conductors, and the smallest raceway that fits.",
+    "h1": "Conduit Fill Calculator & Chart",
+    "intro": "Check whether a set of conductors fits a raceway, and find the smallest conduit size that passes. Use the conduit fill chart below for same-size THHN counts, or the calculator for mixed pulls. The limits are the Chapter 9 fill rules, and the tool runs offline.",
     "how": [
       "Select the conduit type and trade size.",
       "Add each conductor: insulation, wire size, and quantity.",
@@ -74,6 +74,10 @@
       {
         "q": "How do I get the smallest conduit that passes?",
         "a": "After you enter the conductors, the calculator recommends the smallest trade size whose Table 4 area, times the Table 1 percentage, is at least the total Table 5 conductor area."
+      },
+      {
+        "q": "Where is the conduit fill chart for EMT and PVC?",
+        "a": "The Conduit Fill Chart (NEC 2023 Chapter 9) on this page lists the maximum same-size THHN/THWN-2 conductors for EMT, PVC Schedule 40, PVC Schedule 80, and RMC. NEC Annex C is the official same-size table."
       }
     ]
   },
@@ -119,10 +123,10 @@
   {
     "slug": "box-fill",
     "path": "/box-fill-calculator",
-    "title": "Box Fill Calculator — NEC 314.16 — Codewire",
-    "description": "Box fill calculator for NEC 314.16. Total the Table 314.16(B) allowances for conductors, devices, clamps, and equipment grounds against the box volume.",
-    "h1": "Box Fill Calculator",
-    "intro": "See whether a box is large enough for the conductors, devices, clamps, and equipment grounds you are putting in it. The total is NEC 314.16, and the check runs offline.",
+    "title": "Box Fill Calculator & Chart — NEC 314.16 | Codewire",
+    "description": "Box fill calculator and box fill chart for NEC 314.16. See Table 314.16(A) volumes, 314.16(B) allowances, and how to count devices, clamps, and grounds.",
+    "h1": "Box Fill Calculator & Chart",
+    "intro": "See whether a box is large enough for the conductors, devices, clamps, and equipment grounds you are putting in it. The box fill chart and the how to calculate box fill steps below follow NEC 314.16, and the check runs offline.",
     "how": [
       "Enter the box volume in cubic inches, or pick a common box from Table 314.16(A).",
       "Add conductors by size and count, then the number of device yokes.",
@@ -134,24 +138,28 @@
     "guideLabel": "Longer box fill guide",
     "faq": [
       {
-        "q": "What does NEC 314.16 count toward box fill?",
-        "a": "Conductors that enter the box, device yokes, internal clamps, and equipment grounding conductors. Each becomes a cubic-inch allowance from Table 314.16(B), and the total is compared with the box volume."
+        "q": "How do you calculate box fill?",
+        "a": "Add one Table 314.16(B) allowance for each counted conductor, two allowances per device yoke, one for all internal clamps, and one for all equipment grounds. Compare that total with the box volume from Table 314.16(A) or the volume marked on the box."
       },
       {
-        "q": "Where do the cubic-inch allowances come from?",
-        "a": "Table 314.16(B). In this calculator, 14 AWG is 2.00 in³, 12 AWG is 2.25 in³, 10 AWG is 2.50 in³, 8 AWG is 3.00 in³, and 6 AWG is 5.00 in³. 18 AWG is 1.50 in³ and 16 AWG is 1.75 in³."
+        "q": "What is on a box fill chart?",
+        "a": "The box fill chart on this page lists Table 314.16(A) metal box volumes and the maximum conductor count for each size from 18 AWG through 6 AWG, plus the Table 314.16(B) allowance per conductor. Those maxima assume no devices, clamps, or grounds."
       },
       {
-        "q": "How are clamps and equipment grounds counted?",
-        "a": "All internal clamps together count once. 314.16(B)(2) bases that allowance on the largest conductor in the box, including an equipment ground when it is larger than the circuit conductors. All equipment grounding conductors together count as one allowance of the largest ground, per 314.16(B)(5)."
+        "q": "What counts toward box fill?",
+        "a": "Conductors that enter the box, device yokes, internal clamps, support fittings, and equipment grounding conductors. Each becomes a cubic-inch allowance from Table 314.16(B), and the total is compared with the box volume."
+      },
+      {
+        "q": "Do equipment grounds count toward box fill?",
+        "a": "Yes. All equipment grounding conductors together count as one allowance of the largest ground, per 314.16(B)(5). A fifth and later ground add a quarter-allowance each."
+      },
+      {
+        "q": "How do devices and clamps count in box fill?",
+        "a": "Each device yoke counts as two allowances of the largest conductor connected to that device, per 314.16(B)(4). All internal clamps together count once, based on the largest conductor in the box, per 314.16(B)(2)."
       },
       {
         "q": "Can I type in a box volume that is not in Table 314.16(A)?",
         "a": "Yes. The common-box list is Table 314.16(A). If the box is marked with a different volume, enter that number. The pass/fail check uses the volume you enter."
-      },
-      {
-        "q": "Which wire sizes does the box fill calculator cover?",
-        "a": "18 AWG through 6 AWG, the sizes Table 314.16(B) lists that this calculator includes. Larger conductors are outside that table."
       }
     ]
   },

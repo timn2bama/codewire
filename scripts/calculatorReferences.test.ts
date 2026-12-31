@@ -15,12 +15,31 @@ const REQUIRED: Record<
   { tables: string[]; phrases: string[] }
 > = {
   "conduit-fill": {
-    tables: ["Table 1", "Table 4", "Table 5"],
-    phrases: ["53%", "31%", "40%", "60 percent", "Worked example", "Common mistakes"],
+    tables: ["Table 1", "Table 4", "Table 5", "Conduit fill chart"],
+    phrases: [
+      "53%",
+      "31%",
+      "40%",
+      "60 percent",
+      "Worked example",
+      "Common mistakes",
+      "Conduit Fill Chart (NEC 2023 Chapter 9)",
+      "Annex C",
+      "Note 7",
+      'id="conduit-fill-chart"',
+    ],
   },
   "box-fill": {
     tables: ["314.16(A)", "314.16(B)"],
-    phrases: ["314.16(B)(5)", "quarter", "Worked example", "Common mistakes"],
+    phrases: [
+      "314.16(B)(1)",
+      "314.16(B)(5)",
+      "quarter",
+      "Worked example",
+      "Common mistakes",
+      "How to calculate box fill",
+      'id="box-fill-chart"',
+    ],
   },
   ampacity: {
     tables: ["310.16", "310.15(B)(1)", "310.15(C)(1)"],
@@ -76,8 +95,9 @@ describe("calculator reference pages", () => {
         expect(html, `${page.path} missing ${phrase}`).toContain(phrase);
       }
       const words = visibleWordCount(html);
+      const maxWords = page.slug === "conduit-fill" ? 2800 : 2500;
       expect(words, `${page.path} word count ${words}`).toBeGreaterThanOrEqual(1200);
-      expect(words, `${page.path} word count ${words}`).toBeLessThanOrEqual(2500);
+      expect(words, `${page.path} word count ${words}`).toBeLessThanOrEqual(maxWords);
     }
   });
 });

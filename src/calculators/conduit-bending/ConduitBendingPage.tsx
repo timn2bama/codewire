@@ -1,4 +1,5 @@
 import { CalculatorShell } from "../../components/CalculatorShell";
+import { calculatorHeading } from "../../content/calculatorHeading";
 import { ResultCard } from "../../components/ResultCard";
 import { NumberField, SelectField, Segmented } from "../../components/fields";
 import { listedValue, usePersistentState } from "../../lib/usePersistentState";
@@ -269,7 +270,7 @@ export default function ConduitBendingPage() {
 
   return (
     <CalculatorShell
-      title="Conduit Bending"
+      title={calculatorHeading("bending")}
       subtitle="Offsets, saddles & stubs"
       result={result}
       saveData={

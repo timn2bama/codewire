@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   calcConduitFill,
   conductorsArea,
+  maxSameSizeConductors,
   recommendConduitSize,
 } from "./conduitFill";
 
@@ -87,6 +88,61 @@ describe("conduit fill (Ch.9 Tables 1, 4, 5)", () => {
       }),
     ).toThrow(RangeError);
     expect(recommendConduitSize("EMT", conductors)).toBeNull();
+  });
+
+  it("applies Chapter 9 Note 7 only to a same-size, same-insulation set", () => {
+    // EMT 1/2" 6 AWG THHN: 2 × 0.0507 = 0.1014 exceeds 31% of 0.304 (0.09424),
+    // but 0.09424 / 0.0507 = 1.859, and Note 7 rounds 0.8 or larger up to 2.
+    const rounded = calcConduitFill({
+      type: "EMT",
+      tradeSize: '1/2"',
+      conductors: [{ insulation: "THHN", size: "6", quantity: 2 }],
+    });
+    expect(rounded.note7Applied).toBe(true);
+    expect(rounded.note7MaxCount).toBe(2);
+    expect(rounded.pass).toBe(true);
+    expect(rounded.note).toContain("Note 7");
+
+    const mixed = calcConduitFill({
+      type: "EMT",
+      tradeSize: '1/2"',
+      conductors: [
+        { insulation: "THHN", size: "6", quantity: 1 },
+        { insulation: "THHN", size: "8", quantity: 1 },
+      ],
+    });
+    expect(mixed.note7Applied).toBe(false);
+    expect(mixed.note7MaxCount).toBeNull();
+    expect(mixed.pass).toBe(mixed.usedArea <= mixed.allowableArea);
+    expect(mixed.note).toContain("Mixed sizes");
+  });
+
+  it("counts the largest same-size THHN pull that still passes Table 1", () => {
+    const spots = [
+      ["EMT", '1/2"', "12"],
+      ["PVC40", '3/4"', "10"],
+      ["PVC80", '1"', "8"],
+      ["RMC", '2"', "4/0"],
+    ] as const;
+
+    for (const [type, tradeSize, size] of spots) {
+      const max = maxSameSizeConductors(type, tradeSize, "THHN", size);
+      expect(max).toBeGreaterThan(0);
+      expect(
+        calcConduitFill({
+          type,
+          tradeSize,
+          conductors: [{ insulation: "THHN", size, quantity: max }],
+        }).pass,
+      ).toBe(true);
+      expect(
+        calcConduitFill({
+          type,
+          tradeSize,
+          conductors: [{ insulation: "THHN", size, quantity: max + 1 }],
+        }).pass,
+      ).toBe(false);
+    }
   });
 
   it("rejects an empty conductor set", () => {

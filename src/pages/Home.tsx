@@ -171,7 +171,7 @@ export default function Home() {
         </Link>
         {" · "}
         <Link to="/conduit-fill-calculator" className="inline-flex min-h-6 items-center text-slate-400 hover:text-brand">
-          conduit fill calculator
+          conduit fill chart and calculator
         </Link>
         {" · "}
         <Link to="/conduit-bending-calculator" className="inline-flex min-h-6 items-center text-slate-400 hover:text-brand">
@@ -179,7 +179,7 @@ export default function Home() {
         </Link>
         {" · "}
         <Link to="/box-fill-calculator" className="inline-flex min-h-6 items-center text-slate-400 hover:text-brand">
-          box fill calculator
+          box fill calculator and chart
         </Link>
         {" · "}
         <Link to="/wire-ampacity-calculator" className="inline-flex min-h-6 items-center text-slate-400 hover:text-brand">

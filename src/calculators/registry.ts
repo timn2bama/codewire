@@ -31,7 +31,16 @@ export const CALCULATORS: CalculatorMeta[] = [
     blurb: "Will the wires fit the pipe?",
     code: "Ch.9 Tbl 1, 4, 5",
     icon: Cable,
-    keywords: ["conduit fill", "raceway", "emt", "pvc", "southwire", "pipe fill"],
+    keywords: [
+      "conduit fill",
+      "conduit fill chart",
+      "conductor fill",
+      "raceway",
+      "emt",
+      "pvc",
+      "southwire",
+      "pipe fill",
+    ],
   },
   {
     id: "ampacity",
@@ -49,7 +58,14 @@ export const CALCULATORS: CalculatorMeta[] = [
     blurb: "Cubic inches required vs box volume",
     code: "314.16",
     icon: Box,
-    keywords: ["box fill", "junction box", "device box", "cubic inch"],
+    keywords: [
+      "box fill",
+      "box fill chart",
+      "box fill calculator",
+      "junction box",
+      "device box",
+      "cubic inch",
+    ],
   },
   {
     id: "conduit-bending",

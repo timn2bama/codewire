@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { CalculatorShell } from "../../components/CalculatorShell";
+import { calculatorHeading } from "../../content/calculatorHeading";
 import { ResultCard } from "../../components/ResultCard";
 import {
   FieldGroup,
@@ -125,7 +126,7 @@ export default function BreakerSizingPage() {
 
   return (
     <CalculatorShell
-      title="Breaker & Wire Sizing"
+      title={calculatorHeading("breaker-sizing")}
       subtitle="210.20(A), 240.6(A), 310.16"
       saveData={
         !result

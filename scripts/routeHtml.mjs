@@ -100,18 +100,37 @@ export function landingBody(page, pages, referenceHtml = "") {
       </main>`;
 }
 
-/** WebApplication + FAQPage JSON-LD for one canonical calculator URL. */
+/** WebApplication + BreadcrumbList + FAQPage JSON-LD for one canonical calculator URL. */
 export function landingJsonLd(page) {
+  const url = SITE + page.path;
   return JSON.stringify([
     {
       "@context": "https://schema.org",
       "@type": "WebApplication",
       name: page.h1,
-      url: SITE + page.path,
+      url,
       applicationCategory: "BusinessApplication",
       operatingSystem: "Web, iOS, Android (PWA)",
       offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
       description: page.description,
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        {
+          "@type": "ListItem",
+          position: 1,
+          name: "Codewire",
+          item: `${SITE}/`,
+        },
+        {
+          "@type": "ListItem",
+          position: 2,
+          name: page.h1,
+          item: url,
+        },
+      ],
     },
     JSON.parse(faqPageJsonLd(page.faq)),
   ]);

@@ -5,7 +5,7 @@
  * don't run JS, so every route would otherwise show the same homepage text.
  * This reads that built shell and writes one static HTML file per public route
  * with a route-specific <title>, meta description, canonical/OG/Twitter tags,
- * JSON-LD (WebApplication + FAQPage), and unique no-JS content inside #root.
+ * JSON-LD (WebApplication + BreadcrumbList + FAQPage), and unique no-JS content inside #root.
  * The same hashed JS/CSS bundle is referenced, so when JS loads, React Router
  * renders the real interactive page. Users never see the fallback; crawlers do.
  */
@@ -16,6 +16,7 @@ import {
   escapeHtmlText as esc,
 } from "./htmlEscape.mjs";
 import { landingBody, landingJsonLd, renderPage, SITE } from "./routeHtml.mjs";
+import { sitemapWithCalculatorLastmod } from "./sitemap.mjs";
 import { renderCalculatorReferenceHtml } from "../src/content/calculatorReferences.ts";
 
 const dist = join(process.cwd(), "dist");
@@ -269,5 +270,15 @@ const notFoundHtml = renderPage(template, {
 );
 writeFileSync(join(dist, "404.html"), notFoundHtml);
 count++;
+
+const sitemapSource = readFileSync(
+  join(process.cwd(), "public", "sitemap.xml"),
+  "utf8",
+);
+const buildDate = new Date().toISOString().slice(0, 10);
+writeFileSync(
+  join(dist, "sitemap.xml"),
+  sitemapWithCalculatorLastmod(sitemapSource, buildDate),
+);
 
 console.log(`prerender: wrote ${count} pages`);

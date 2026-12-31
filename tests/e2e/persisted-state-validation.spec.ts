@@ -58,7 +58,11 @@ test("an unlisted stored trade size is repaired instead of blanking conduit-fill
   // Before the repair the whole page was blank: the unknown trade size threw
   // from the calculation during render.
   await expect(
-    page.getByRole("heading", { name: "Conduit Fill", exact: true }),
+    page.getByRole("heading", {
+      level: 1,
+      name: "Conduit Fill Calculator & Chart",
+      exact: true,
+    }),
   ).toBeVisible();
   await expect(page.getByText("Within code")).toBeVisible();
   await expect(
@@ -93,7 +97,11 @@ test("an unlisted conductor size repairs to the page default, not the smallest l
   await page.goto("/conduit-fill-calculator");
 
   await expect(
-    page.getByRole("heading", { name: "Conduit Fill", exact: true }),
+    page.getByRole("heading", {
+      level: 1,
+      name: "Conduit Fill Calculator & Chart",
+      exact: true,
+    }),
   ).toBeVisible();
   await expect
     .poll(async () =>
@@ -137,7 +145,11 @@ test("an unlisted stored wire size is repaired instead of blanking ampacity", as
   // 10 AWG copper on the 90 °C column is 40 A, capped at the 75 °C
   // termination rating of 35 A (110.14(C)).
   await expect(
-    page.getByRole("heading", { name: "Wire Ampacity", exact: true }),
+    page.getByRole("heading", {
+      level: 1,
+      name: "Wire Ampacity Calculator",
+      exact: true,
+    }),
   ).toBeVisible();
   await expect(page.getByText("35 A")).toBeVisible();
   await expect(page.getByText("Base: 40 A")).toBeVisible();

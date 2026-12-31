@@ -18,6 +18,8 @@ const ALLOWED_FILES = new Set([
   "scripts/canonicalRoutes.test.ts",
   "scripts/routingConfig.test.ts",
   "scripts/internalLinks.test.ts",
+  "scripts/sitemap.test.ts",
+  "scripts/conduitFillChart.test.ts",
   "tests/e2e/canonical-calculators.spec.ts",
   "src/pages/JobReport.test.tsx",
   "src/lib/cloudSync.test.ts",
@@ -37,9 +39,13 @@ function walk(dir: string, files: string[] = []): string[] {
 
 function hasLegacyHref(contents: string, path: string): boolean {
   const escaped = path.replace("/", "\\/");
-  return new RegExp(
-    `(href|to|calcPath|path|url)\\s*[:=]\\s*["']${escaped}["']`,
-  ).test(contents);
+  return (
+    new RegExp(
+      `(href|to|calcPath|path|url)\\s*[:=]\\s*["']${escaped}["']`,
+    ).test(contents) ||
+    new RegExp(`href=["']${escaped}["'#?]`).test(contents) ||
+    new RegExp(`https://codewire\\.tools${escaped}(?![-\\w])`).test(contents)
+  );
 }
 
 describe("canonical internal links", () => {
