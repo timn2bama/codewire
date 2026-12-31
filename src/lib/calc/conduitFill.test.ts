@@ -3,6 +3,7 @@ import {
   calcConduitFill,
   conductorsArea,
   maxSameSizeConductors,
+  note7ConductorCount,
   recommendConduitSize,
 } from "./conduitFill";
 
@@ -145,6 +146,46 @@ describe("conduit fill (Ch.9 Tables 1, 4, 5)", () => {
     expect(mixedInsulation.pass).toBe(false);
     expect(mixedInsulation.note).toContain("Mixed sizes or insulations");
   });
+
+  it.each([
+    [
+      "THHN then XHHW",
+      [
+        { insulation: "THHN" as const, size: "4" as const, quantity: 1 },
+        { insulation: "XHHW" as const, size: "4" as const, quantity: 1 },
+      ],
+    ],
+    [
+      "XHHW then THHN",
+      [
+        { insulation: "XHHW" as const, size: "4" as const, quantity: 1 },
+        { insulation: "THHN" as const, size: "4" as const, quantity: 1 },
+      ],
+    ],
+  ])(
+    "fails one 4 AWG THHN plus one 4 AWG XHHW in 3/4 inch PVC Schedule 40 (%s)",
+    (_order, conductors) => {
+      // Repo Table 5: 4 AWG THHN is 0.0824 sq in and 4 AWG XHHW is 0.0814 sq in.
+      // Combined area is 0.1638 sq in. Table 4 lists 3/4" PVC Schedule 40 at
+      // 0.508 sq in, so the two-conductor 31% allowance is 0.15748 sq in.
+      // Note 7 on either insulation alone would round up:
+      // 0.15748 / 0.0824 = 1.911 and 0.15748 / 0.0814 = 1.935, both at or
+      // above 0.8. A mixed set must still fail the plain area check.
+      const result = calcConduitFill({
+        type: "PVC40",
+        tradeSize: '3/4"',
+        conductors,
+      });
+      expect(result.usedArea).toBeCloseTo(0.0824 + 0.0814, 4);
+      expect(result.allowableArea).toBeCloseTo(0.508 * 0.31, 5);
+      expect(result.usedArea).toBeGreaterThan(result.allowableArea);
+      expect(result.note7Applied).toBe(false);
+      expect(result.note7MaxCount).toBeNull();
+      expect(result.pass).toBe(false);
+      expect(note7ConductorCount(result.allowableArea, 0.0824)).toBe(2);
+      expect(note7ConductorCount(result.allowableArea, 0.0814)).toBe(2);
+    },
+  );
 
   it("fails a mixed-size set that Note 7 would have passed as one size", () => {
     // One 6 AWG and one 4 AWG THHN exceed the 31% allowance in 1/2" EMT.
